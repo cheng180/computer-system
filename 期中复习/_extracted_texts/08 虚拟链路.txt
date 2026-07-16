@@ -1,0 +1,226 @@
+--- Page 1 ---
+2026/4/17
+1计算机系统工程2026 6. 虚拟链路
+11
+计算机系统工程2026 22本章主要参考文献lAndersonTE,BershadBN,LazowskaED,etal.Scheduleractivations:Effectivekernelsupportfortheuser-levelmanagementofparallelism[J].ACMTransactionsonComputerSystems(TOCS),1992,10(1):53-79.lClarkDD.Thestructuringofsystemsusingupcalls[C]//ProceedingsofthetenthACMsymposiumonOperatingsystemsprinciples.1985:171-180.lSaltzerJH.Trafficcontrolinamultiplexedcomputersystem[D].MassachusettsInstituteofTechnology,1966.2
+2
+
+--- Page 2 ---
+2026/4/17
+23回顾
+3
+4
+4
+
+--- Page 3 ---
+2026/4/17
+356.1 初级设计版本
+5
+6关键挑战：消息序列协调难点
+难点重点重点难点15分钟9分钟20分钟20分钟
+10分钟15分钟重点回顾与引⼊6分钟总结5分钟
+6
+
+--- Page 4 ---
+2026/4/17
+4
+计算机系统工程2026 77回顾：线程间通信（第7次理论课：5.2 有界缓冲区）-一段固定大小的内存，首尾两个指针-发送者将数据写入-数据首部指针：in+1-接收者读取数据，并删除-数据尾部指针：out+1首-尾=N则等待首=尾则等待0110111001011101111000尾√√头110111101111mod 100
+——《数据结构》循环队列7
+计算机系统工程2026 881）基本原语（初级设计版本）l4个原语-1）分配：分配大小为n的缓冲区-2）释放：释放缓冲区-3）发送：插入消息，缓冲区满则等待-4）接收：读走消息，缓冲区空则等待l实现：用stub实现本地RPC，在调用者来看与RPC无差别1）buffer ← allocate_bounded_buffer (n) 2）deallocate_bounded_buffer (buffer) 3）send (buffer, message) 4）message ← receive (buffer) 思考：这里的语义是RPC语义还是本地调用语义？8
+
+--- Page 5 ---
+2026/4/17
+5
+计算机系统工程2026 992）关键挑战如果两线程并发访问相同内存能否确保结果正确?如何确保结果正确？9消息序列协调如何协调线程之间的事件的先后顺序？9
+计算机系统工程2026 1010谁来协调关键挑战？l计算机系统不同领域的思维差异-操作系统(内核)领域‣用户是Genius-其他领域‣用户是Mortal其他领域的自动化机制是谁建立的呢？10
+
+--- Page 6 ---
+2026/4/17
+6
+计算机系统工程2026 1shared structure buffer                  //一个共享有界缓冲区2message instance message[N]             //最多有N 条信息3long integer ininitially O             //计算放入缓冲区的信息数量4long integer outinitially O            //计算从缓冲区取出的信息数量5procedure SEND (bufferreference p, messageinstance msg)6while p.in -p.out= N donothing // 如果缓冲区满，等待缓冲区腾出空间7p.message[p.inmodulo N] =msg//把信息存入缓冲区8p.in =p.in + 1// in增加9procedure RECEIVE (bufferreference p)10while p.in = p.outdonothing      // 如果缓冲区空闲等待信息11msg=p.message[p.outmodulo N]// 把信息复制进缓冲区12p.out=p.out+ 1// out增加13return msg                             // 把信息交付给接收方 3）代码实现-Send     -Receive什么情况下，线程会循环等待？空/满。         循环等待对程序有什么影响？
+in和out：in模N指向队头+1的单元；out模N指向队尾的单元。in==out：队头在队尾之后 = 空in-out==N: 队头离队尾N = 满数组模N：循环使用内存例：……n-2, n-1, 0, 1……
+这段程序的正确性，有哪些限制？11
+12关键挑战：消息序列协调12
+
+--- Page 7 ---
+2026/4/17
+7
+计算机系统工程2026 13131）正确性假设1.收发各1个线程，不支持多发送/多接收-[单一写原理]-（课下思考：如果用链表实现，有问题吗？）2.线程拥有自己的处理器-可以自旋（spin）3.in和out不出现溢出-实现：足够大，64位以上-变体：in和out直接模N，如何禁止套圈？13
+[One-writer principle]单一写原理如果每个变量只有1个线程写入，那么协调会很容易。（If each variable has only one writer, coordination becomes easier.）14
+
+--- Page 8 ---
+2026/4/17
+8
+计算机系统工程2026 15151）正确性假设4.读/写连贯性（read/writecoherence）已经得到保证**5.时间先后原子性（before-or-afteratomicity-隔离）已得到保证-<buffer , in/out> 的写入-如果in/out变量使用多个机器字长，in/out的写入-如果buffer的单元是多个机器字长，buffer的写入6.程序指令没有因优化被重新排序（reorder）**-优化例如：将in读到寄存器，一口气读出若干消息，最后修改in值写回去。（难点：除非这个过程为原子过程，否则出错）15
+计算机系统工程2026 改进方向去掉假设1多对多（多发送者）去掉假设5时间先后原子性（隔离）不保证去掉假设2线程没有自己独占的CPU（复用CPU）假设3？容易解决（算法课）假设4？假设6？其他章节课外内容（程序语义：正确性/一致性）同时
+16
+
+--- Page 9 ---
+2026/4/17
+9
+17关键挑战：消息序列协调17
+计算机系统工程2026 18186.3 竞态条件（Race condition）l去除假设1和5会导致什么问题？1.多发送者5.时间先后原子性不保证l并发问题：-1 → 产生并发条件   5 → 产生并发错误-海森堡bug（Heisenbug）
+18
+
+--- Page 10 ---
+2026/4/17
+10
+计算机系统工程2026 1919实例 → 错误l实例：-N=20，out=0；in=0-线程A 和 线程B（分别拥有处理器）-由于中断、缓存等，无法预估A和B的指令执行时间之间的关系l（回顾第2章的异步解释器——asynchronous interpreter）
+19
+计算机系统工程2026 2020实例 → 错误lA6表示A执行了第6行代码，按时间排序-A6A7A8B6B7B8→正确！-A6B6B7A7A8B8→正确？错误！
+5procedure SEND (bufferreference p, messageinstance msg)6while p.in -p.out= N donothing // 如果缓冲区满，等待缓冲区腾出空间7p.message[p.inmodulo N] =msg//把信息存入缓冲区8p.in =p.in + 1// in增加竞态条件/竞争条件（race condition）    多线程访问共享资源，操作时序导致的错误情况。    特点：难以重现 -Heisenbug
+20
+
+--- Page 11 ---
+2026/4/17
+11
+计算机系统工程2026 2121更多问题lline 8 的语句 p.in = p. in + 1的汇编代码：l考虑以下情况：
+-正确？错误？
+1 load  in, r0 2 add   r0, 1 3 store r0, in 
+21
+计算机系统工程2026 2222只去除假设5是否能避免问题？5.时间先后原子性不保证实例：-in和out使用2倍机器字长的存储-inmod20求得位置，目前为空。-更新in的汇编代码：‣1  store r0, in+12  store r1, in-读取in的汇编代码：‣3  load in+1, r04  load in, r122
+
+--- Page 12 ---
+2026/4/17
+12
+计算机系统工程2026 2323只去除假设5是否能避免问题？5.时间先后原子性不保证错误：-in = out = 00000000FFFFFFFFH（大端）-A写入消息之后更新in‣in+1 =  00000001 00000000H （≡ 16mod20）‣先高地址（低字节）：FFFFFFFF→ 00000000，再低地址-B读取in，按照in读取消息‣读：0000000000000000‣in-out = ？出错！23
+计算机系统工程2026 2424两个案例1.CTSS-口令文件泄露2.Therac-25-严重医疗事故-（文献Nancy G. Leveson）l习题24
+
+--- Page 13 ---
+2026/4/17
+13
+25关键挑战：消息序列协调25
+计算机系统工程2026 26266.4 锁（lock）l为什么会有竞态条件（race condition）？-时序被交错l怎么防止？-禁止时序交错‣禁止多线程？
+😸‣把关键操作（临界区）锁定，禁止交错！‣锁（lock）26
+
+--- Page 14 ---
+2026/4/17
+14
+计算机系统工程2026 2727锁的原语l可以强制保证假设1和5-为什么？l两个原语：-ACQUIRE：在为0的前提下，设为1‣只有ACQUIRE成功，方可操作-RELEASE：设为0l初级实现-1个共享变量，用于保护一组对共享资源的操作27
+计算机系统工程2026 2828锁的实现5lockinstance buffer_lockinitially UNLOCKED //发送方或接收方上锁 6procedure SEND (bufferreference p, messageinstance msg)7ACQUIRE (p.buffer_lock)8while p.in -p.out= N do// 等待，直到缓冲区有足够空间9RELEASE (p.buffer lock)       // 在等待过程中，释放锁以便进行接收10ACQUIRE (p.buffer lock)// 可以移除一条信息11p.message[p.inmodulo N] =msg//把信息存入缓冲区12p.in =p.in + 1// in增加13RELEASE (p.buffer_lock)28
+
+--- Page 15 ---
+2026/4/17
+15
+计算机系统工程2026 2929锁的使用l预先：锁与资源建立关系-所有对某资源的访问都需要申请对应的锁l使用流程-获得锁-操作-释放锁对于多访问下的组合操作，锁实现了“单一写”（one writer）29
+计算机系统工程2026 3030锁的性质l锁是非强制性的-没有acquire到锁，就不能操作了吗？-是一种约定，线程自律-需要正确使用！例：锁只保护了11、12行，未从第8行开始6procedure SEND (bufferreference p, messageinstance msg)7ACQUIRE (p.buffer_lock)8while p.in -p.out= N do// 等待，直到缓冲区有足够空间9RELEASE (p.buffer lock)       // 在等待过程中，释放锁以便进行接收10ACQUIRE (p.buffer lock)// 可以移除一条信息11p.message[p.inmodulo N] =msg//把信息存入缓冲区12p.in =p.in + 1// in增加13RELEASE (p.buffer_lock)ACQUIRE (p.buffer lock)30
+
+--- Page 16 ---
+2026/4/17
+16
+计算机系统工程2026 3131“时间先后原子性”在不同领域的名字l数据库与事务-isolation - isolated action（隔离）l操作系统-mutual exclusion(互斥) - cretical section(临界区)l体系结构-atomicity - atomic action（这个词在数据库领域是不同含义）l本课程-before-or-after atomicity或isolation-避免歧义31
+计算机系统工程2026 3232解决竞态条件的重要性l计算机(系统)领域为之付出了巨大努力！l课程仅介绍初步基础，深入的内容需延伸阅读l相关课后阅读已布置32
+
+--- Page 17 ---
+2026/4/17
+17
+计算机系统工程2026 3333锁原语的实现策略l常见策略：单一锁协议（single acquire protocol）-任何时候，只有1个线程可获得锁l更多策略-如果了解共享变量使用细节，可设计更宽松的协议‣例如：读并发
+33
+计算机系统工程2026 3434问题：多个共享变量A.使用多个锁，每次保护1个变量的访问，细粒度保护-增加了复杂度，降低了可读性B.使用1个锁，1次保护所有变量的访问，粗粒度保护-所有共享变量被串行化-全局锁？l深入了解（文献Birrell）34
+
+--- Page 18 ---
+2026/4/17
+18
+计算机系统工程2026 3535思考：为什么Python多线程很慢？lPython GIL
+35
+36关键挑战：消息序列协调36
+
+--- Page 19 ---
+2026/4/17
+19
+计算机系统工程2026 37376.5 死锁（deadlock）l死锁的出现：-两个线程，都需要A、B两个锁，分别拿到了1个-无法向前进行l定义：在多线程环境中，各个线程既在等待其他线程持有的资源，又不释放已持有的资源，互相依赖所造成的阻塞局面。
+37
+计算机系统工程2026 38386.5 死锁（deadlock）l问题：-两个线程，都需要A、B两个锁，分别拿到了1个-无法向前进行
+静态办法：给锁排个顺序，只能按顺序拿    效率如何？    所有的锁都需要排序吗？        部分排序：细心的编程        依赖关系的分析？38
+
+--- Page 20 ---
+2026/4/17
+20
+计算机系统工程2026 39396.5 死锁（deadlock）l问题：-两个线程，都需要A、B两个锁，分别拿到了1个-无法向前进行
+动态方法：扫描锁的请求，分析制约关系    出现问题再解决           wait-for graph（等待图）39
+计算机系统工程2026 4040等待图方法表示死锁l方法1.已获得锁：画线 锁→线程2.正等待锁：画线 线程→锁3.检验有无回路l事务常用：使用事务等待列表，发现死锁进行回滚。
+为什么这种方法是正确的？
+40
+
+--- Page 21 ---
+2026/4/17
+21
+计算机系统工程2026 4141其他类型的死锁l忘了释放5lockinstance buffer_lockinitially UNLOCKED //发送方或接收方上锁 6procedure SEND (bufferreference p, messageinstance msg)7ACQUIRE (p.buffer_lock)8while p.in -p.out= N do// 等待，直到缓冲区有足够空间9RELEASE (p.buffer lock)       // 在等待过程中，释放锁以便进行接收10ACQUIRE (p.buffer lock)// 可以移除一条信息11p.message[p.inmodulo N] =msg//把信息存入缓冲区12p.in =p.in + 1// in增加13RELEASE (p.buffer_lock)
+等待图怎么画？41
+计算机系统工程2026 4242活锁（livelock）l重复但不能前进
+42
+
+--- Page 22 ---
+2026/4/17
+22
+43关键挑战：消息序列协调43
+计算机系统工程2026 44446.6 锁原语的实现l目标：单一获取协议（single-acquire protocol）-不管有几个acquire，只有1个可以成功-acquire本身必须是before-or-after操作l以下实现正确吗？1 structure lock2    integer state34 procedure FAULTY_ACQUIRE (lockreference L)5while L.state = LOCKED do nothing    //盲等待直到L解锁6L.state = LOCKED                       //while循环结束之后上锁78procedure RELEASE (lockreference L)9L.state = UNLOCKED 如何保护lock中的state？锁？正确！
+44
+
+--- Page 23 ---
+2026/4/17
+23
+计算机系统工程2026 4545从归约到自举l归约（reduction）-假设B正确，A就正确-类比：数学归纳法‣奠基：锚点l自举（bootstrapping）-系统地将通用问题归约到特定问题，再用特定方式解决这个问题‣常用于：操作系统启动、可信计算、锁‣例如：将系列操作归约到1个单变量锁，再用RSM指令实现它。-问题分成了2步：①归约通用问题，②解决特定问题。45
+计算机系统工程2026 4646锁的奠基l硬件锁l软件锁
+46
+
+--- Page 24 ---
+2026/4/17
+24
+计算机系统工程2026 4747RSM指令：硬件锁lRSM指令-read and set memory-一条指令，同时完成读、写内存单元的操作-依靠总线仲裁器：确保读写操作满足before-or-after原子性‣例：读写在一个总线周期（bus circle）完成‣把问题归约给了一个特殊的硬件——总线仲裁器（bus arbiter）-自举（bootstrapping）任意高层锁47
+计算机系统工程2026 4848用RSM实现高层锁l正确性假设：写读连贯性（read/writecoherence）-第7行代码赋值后，另一线程可马上读到L.state的状态l但某些优化机制不遵守写读连贯性语义-需要附加的机制来保证
+如果锁变量在缓存中，还有效吗？
+48
+
+--- Page 25 ---
+2026/4/17
+25
+计算机系统工程2026 4949RSM、test-and-set及其他（线上）ltest-and-set-名字来自于早期的版本：先test再set，同时还设置一位成功标志-使用：while test_and_set (L) = locked do nothing -test-and-set，实际上是read-test-set-read是必须的，但test是多余的，只管set就行-使用read不用test，就把test留给了上层实现
+49
+计算机系统工程2026 5050RSM、test-and-set及其他（线上）ltest-and-test-and-set-因为test-and-set是原子操作（锁总线），先使用test测试可以减少性能下降lCOMPARE_AND_SWAP(v1,m,v2)-如果m=v1，那么m←v2-乐观non-blocking，直接操作数据而不加锁lread-copyupdate-Linuxkernel使用-适用于经常读、不常更新的数据结构-进一步阅读（文献Paul）50
+
+--- Page 26 ---
+2026/4/17
+26
+计算机系统工程2026 5151软件锁：借助“单一写原理”l使用软件实现RSM（思考？）l关键-读是单步操作，修改即读后写是多步操作，单一写是单步操作！-“单一写”保护修改操作不发生竞争？-确保只有一个线程可以修改一个变量l怎么做？-需要多少变量？51
+计算机系统工程2026 5252软件RSMlL. Lamport方案-正确性前提‣总线仲裁器保证每个内存访问操作是原子的‣保证写读连贯性（read/write coherence）‣保证程序顺序执行，没有重排（reorder）
+52
+
+--- Page 27 ---
+2026/4/17
+27
+计算机系统工程2026 5353LESLIE LAMPORT
+United States –2013Forfundamentalcontributionstothetheoryandpracticeofdistributedandconcurrentsystems,notablytheinventionofconceptssuchascausalityandlogicalclocks,safetyandliveness,replicatedstatemachines,andsequentialconsistency.60s70s80s90s00s10s20s123456789a
+53
+计算机系统工程2026 5454Lamport方案
+54
+
+--- Page 28 ---
+2026/4/17
+28
+计算机系统工程2026 5555Lamport方案每个线程有自己的编号：me，每个编号对应1个flagl步骤（循环直到返回）‣1.设置me的flag，表达想法‣2.检查其他线程的flag，如果有其他线程有想法，改回flag‣3.如果没有线程有想法，读取锁状态，加锁l分析-1.每个线程的返回值和加锁操作是原子性的-2.但也可能AB都不成功，一直循环 → 活锁Peterson算法解决了2线程的活锁问题55
+计算机系统工程2026 5656讨论lLamport算法看起来比硬RSM更好？-开销与收益-性能：软件锁可以最优化到2次读+5次写-如果线程数是动态变化的，那么每个锁的flag长度都是动态的，需要更复杂的数据结构和算法-出于复杂性的考虑，硬件RSM更广泛
+56
+
+--- Page 29 ---
+2026/4/17
+29
+计算机系统工程2026 5757为什么要了解系统设计背后的原理？仅仅熟练掌握现有的系统是不够的？l系统设计者，应了解系统正确的原理和前提，在前提改变时进行审慎的分析。l这也是我们经常回顾历史的原因。
+57
+58
+总结
+58
+
+--- Page 30 ---
+2026/4/17
+30
+计算机系统工程2026 5959重要术语中英文对照时间先后原子性：before-or-afteratomicity隔离：isolation竞态条件：racecondition锁：lock死锁：deadlock活锁：livelock等待图：wait-for graph规约：reduction自举：bootstrapping
+59
+计算机系统工程2026 6060本章主要参考文献lAndersonTE,BershadBN,LazowskaED,etal.Scheduleractivations:Effectivekernelsupportfortheuser-levelmanagementofparallelism[J].ACMTransactionsonComputerSystems(TOCS),1992,10(1):53-79.lClarkDD.Thestructuringofsystemsusingupcalls[C]//ProceedingsofthetenthACMsymposiumonOperatingsystemsprinciples.1985:171-180.lSaltzerJH.Trafficcontrolinamultiplexedcomputersystem[D].MassachusettsInstituteofTechnology,1966.60
+60
+
+--- Page 31 ---
+2026/4/17
+31
+第6章 结束
+6161

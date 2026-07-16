@@ -1,0 +1,713 @@
+--- Page 1 ---
+问题与假设目标方案收益开销冲突权衡取舍设计决策
+正确性假设设计挑战设计机遇环境变化技术进步复杂性性能容错一致性抽象模块化分层层级命名
+计算机系统工程导论 系统设计的基本概念设计方法
+系统属性安全性单机互联弹性健壮问题域简化迭代设计原则计算存储通信基本抽象
+可去掉？
+
+--- Page 2 ---
+计算机系统工程：15.分布式系统15.分布式系统的原子性与一致性
+2
+
+--- Page 3 ---
+计算机系统工程：15.分布式系统33lChandyKM,LamportL.Distributedsnapshots:Determiningglobalstatesofdistributedsystems[J].ACMTransactionsonComputerSystems(TOCS),1985,3(1):63-75.lLamportL.ThePart-TimeParliament[J].ACMTransactionsonComputerSystems16,2(May1998),133-169.Thispaperwasfirstsubmittedin1990,settingapersonalrecordforpublicationdelay.lLamportL,ShostakR,PeaseM.TheByzantineGeneralsProblem[J].ACMTransactionsonProgrammingLanguagesandSystems,1982,4(3):382-401.lDworkC,NaorM.Pricingviaprocessingorcombattingjunkmail[C]//Annualinternationalcryptologyconference.Berlin,Heidelberg:SpringerBerlinHeidelberg,1992:139-147.lAdamBack.Hashcash,May1997.Publishedathttp://www.cypherspace.org/hashcash/.3本章相关的参考文献
+
+
+--- Page 4 ---
+15.2 分布式一致性15.1分布式原子性15.分布式系统的原子性与一致性问题的提出事务的正确性假设：共享的CPU、内存、非易失存储 分布式系统
+CAP定理与分布式系统概述CAP定理
+总结目标冲突分析引入：性能→可靠性→一致性2PC算法算法讨论并发工作无全局时钟组件独立故障
+分布式系统概述典型算法举例算法目标算法设计算法讨论隔离问题客户端协调器服务器协调器故障服务器故障一致性可用性分区容错性分布式系统分布式计算分布式算法分布式应用快照算法广播算法死锁检测算法BFT算法及讨论拜占庭将军问题无消息鉴别算法有消息鉴别算法非拜占庭容错正确性假设正确性证明Paxos算法
+
+--- Page 5 ---
+计算机系统工程：15.分布式系统55性能 → 可靠性 → 一致性计算机系统工程的重要目标：-用不可靠的组件构建可靠、高效的系统，即：-在高可用性的前提下：‣服务更多用户，存储更大数据量，提供更快速度可靠性工程-识别、检测、处理错误，防止失效发生-逐步构造通用的抽象模块，逐层构造可靠性5第12章 性能并发、流水线 …第13章 可靠性检错、纠错、冗余 …模块间行为是否有正确性的约束？第14章 原子性与隔离影子副本、日志、两段锁 …第3章 命名第4章 模块化第5章 虚拟化一致性目标
+
+--- Page 6 ---
+计算机系统工程：15.分布式系统66问题的提出保证原子性和隔离的抽象 → 事务处理用事务处理抽象更好地实施可靠性方案-原子性：使用日志得到了更好的方案-隔离：使用2PL进行保证6
+
+--- Page 7 ---
+计算机系统工程：15.分布式系统77问题的提出保证原子性和隔离的抽象 → 事务处理用事务处理抽象更好地实施可靠性方案-原子性：使用日志得到了更好的方案-隔离：使用2PL进行保证7方案可行，隐含什么假设？1. 系统状态实时可获得-（知道崩溃）2. 日志存储唯一且正确-（用于恢复）3. 存在共享访问状态量-（用于锁）共用CPU共用唯一的持久存储共用内存假设多个任务不共用CPU不共用唯一的持久存储不共用内存怎么办？分布式系统为什么可以做到？一组互联且协同工作的系统，它们：1. 并发工作；     2. 无全局时钟；     3. 组件独立故障。
+
+--- Page 8 ---
+计算机系统工程：15.分布式系统分布式系统•为什么存在/需要分布式系统？-可靠、安全-性能-数据的地理分布特性
+8
+
+
+--- Page 9 ---
+计算机系统工程：15.分布式系统
+
+
+--- Page 10 ---
+计算机系统工程：15.分布式系统10
+图片来源：https://iopscience.iop.org/article/10.3847/2041-8213/ab0c96
+
+--- Page 11 ---
+计算机系统工程：15.分布式系统论文节选3.5.High-speed Data RecordersTheMark6VLBIDataSystem(Whitneyetal.2013)isapacketrecordingsystemusedtostoretheR2DBEoutputstreamstoharddrives.Therecordercapturesthetwo8GbpsstreamsfromtheR2DBEusingcommercial10GbpsEthernetnetworkinterfacecards.ItstripstheinternetpacketheadersandstoresthepayloadcontainingVDIFdataframes.Forsustainedrecordingat16Gbps,eachMark6recorderwritesthedataintimeslicesacross32harddriveswitharound-robinalgorithm.Thedisksaremountedingroupsofeightinfourremovablemodulesforeaseofhandlingandshipping.FortheEHT,foursuchrecordersareconfiguredinparalleltoachieveanaggregatedatacapturerateof64Gbps.11
+
+--- Page 12 ---
+计算机系统工程：15.分布式系统论文节选Duetotheremotenatureofmanyofitssitesandthelargedatavolumerecorded,theEHTlacksreal-timeverificationoffringes.Shippingdatafromremotestationstothecentralcorrelatorandprocessingtakesseveraldaysatminimum,andmanymonthsintheworstcase(fromtheSouthPole;seeAppendixA.11).Ifakeysystemfails,itispossibleforasitetotakedatathatneverresultinfringes,makingcarefultestingandretestingofsubsystemsthroughouttheobservationabsolutelycrucial.Datafrombriefobservations(10–30s)canbetransferredfromsiteswithfastinternetconnectionsfornearreal-timefringeverification.Whilepossible,thisrequiresrobustdatatransferconnections.12
+
+--- Page 13 ---
+计算机系统工程：15.分布式系统论文节选Resultsandlogsfromthesetupandverificationarecentrallyarchivedandavailabletothecorrelatorcentersfortheinterpretationofstationissuesandforfaultdiagnosiswhendataqualityissuesemerge.
+13
+
+--- Page 14 ---
+计算机系统工程：15.分布式系统论文节选A.2.IssuesnotAddressedduringProcessingThefailureofaharddriveinoneoftheJCMTmodulescausedone-sixteenthofthedatainthelowbandtobelost.Thelostdataaffectsallscansonthemoduleapproximatelyequally,aspacketsarescatteredontoallharddrivesatrecordtime.ThisissuerequirednospecialhandlingbecauseDiFXautomaticallyadjustsdataweightsbasedontheamountofdataineachAP.
+14
+
+--- Page 15 ---
+计算机系统工程：15.分布式系统1515从单机到分布式系统如何将原子性、一致性扩展到多台机器
+15
+
+--- Page 16 ---
+计算机系统工程：15.分布式系统多个主机间的事务(无故障)
+16beginA-amountB+amountcommitokokokokclient客户端coordinator协调器A-M server服务器transfer(A, B, amount)
+消息丢失怎么办？服务器故障怎么检测？怎么处理？协调器失败怎么办？
+
+--- Page 17 ---
+计算机系统工程：15.分布式系统多个主机间的事务(有故障)
+17beginA-amountZ+amountcommitokokokclient客户端coordinator协调器A-M server服务器transfer(A, Z, amount)N-Z server服务器
+X问题：1个服务器提交成功，另1个提交失败！（也可能是N-Z服务器崩溃）问题：如何应对各类故障？以保证多主机事务原子性。故障：消息丢失、乱序；协调器、服务器故障...消息故障由可靠传输协议处理（序列号+ACK）
+
+--- Page 18 ---
+计算机系统工程：15.分布式系统二阶段提交（two-phase commit）
+18begincommitokokclient客户端coordinator协调器A-M server服务器N-Z server服务器客户端在此时间点开始准备提交preparepreparecommitcommit数据准备
+这个协议（2PC）可以保证分布式原子性吗？分两阶段提交的用意是什么？需要在不同类型故障下进行分析！特点：提交前，各个主机做好准备并达成一致
+
+--- Page 19 ---
+计算机系统工程：15.分布式系统故障处理
+19begincommitokokclient客户端coordinator协调器A-M server服务器N-Z server服务器协调器可以安全地中止事务无需通知各个服务器preparepreparecommitcommit数据准备故障2：准备阶段前，服务器故障！abort协调器如何知道服务器故障？简单的握手协议（心跳协议）就可以检测故障1：消息丢失通过可靠数据传输协议解决
+
+--- Page 20 ---
+计算机系统工程：15.分布式系统故障处理
+20begincommitokokclient客户端coordinator协调器A-M server服务器N-Z server服务器preparepreparecommitcommit数据准备协调器可以安全地中止事务无需通知各个服务器故障2：准备阶段前，服务器故障！故障1：消息丢失通过可靠数据传输协议解决
+故障3：准备阶段中，服务器故障！协调器可以安全地中止事务并通知各个服务器中止故障4：提交阶段中，服务器故障！规则：提交点之后，不能再中止事务！服务器必须在恢复到准备状态时，再执行提交！
+
+--- Page 21 ---
+计算机系统工程：15.分布式系统故障处理
+21begincommitokokclient客户端coordinator协调器A-M server服务器N-Z server服务器preparepreparecommitcommit数据准备协调器可以安全地中止事务无需通知各个服务器故障2：准备阶段前，服务器故障！故障1：消息丢失通过可靠数据传输协议解决故障3：准备阶段中，服务器故障！协调器可以安全地中止事务并通知各个服务器中止故障4：提交阶段中，服务器故障！协调器不能中止事务！服务器完成prepare时，会在日志记录prepared恢复时，通过日志可以看到：该事务已经准备好，但还未提交。
+
+--- Page 22 ---
+计算机系统工程：15.分布式系统故障处理
+22begincommitokokclient客户端coordinator协调器A-M server服务器N-Z server服务器preparepreparecommitcommit数据准备协调器可以安全地中止事务无需通知各个服务器故障2：准备阶段前，服务器故障！故障1：消息丢失通过可靠数据传输协议解决故障3：准备阶段中，服务器故障！协调器可以安全地中止事务并通知各个服务器中止故障4：提交阶段中，服务器故障！协调器不能中止事务！服务器须在恢复时提交！commit？commit？commit？√
+
+--- Page 23 ---
+计算机系统工程：15.分布式系统协调器的讨论
+23begincommitokokclient客户端coordinator协调器A-M server服务器N-Z server服务器preparepreparecommitcommit数据准备协调器可以安全地中止事务无需通知各个服务器故障2：准备阶段前，服务器故障！故障1：消息丢失通过可靠数据传输协议解决故障3：准备阶段中，服务器故障！协调器可以安全地中止事务并通知各个服务器中止故障4：提交阶段中，服务器故障！协调器不能中止事务！服务器须在恢复时提交！为什么需要协调器？为什么采取二阶段提交？
+
+--- Page 24 ---
+计算机系统工程：15.分布式系统协调器故障
+24begincommitokclient客户端coordinator协调器A-M server服务器N-Z server服务器prepare数据准备协调器可以安全地中止事务无需通知各个服务器故障2：准备阶段前，服务器故障！故障1：消息丢失通过可靠数据传输协议解决故障3：准备阶段中，服务器故障！协调器可以安全地中止事务并通知各个服务器中止故障4：提交阶段中，服务器故障！协调器不能中止事务！服务器须在恢复时提交！
+
+--- Page 25 ---
+计算机系统工程：15.分布式系统协调器故障——应对
+25begincommitokclient客户端coordinator协调器A-M server服务器N-Z server服务器prepare数据准备协调器可以安全地中止事务无需通知各个服务器故障2：准备阶段前，服务器故障！故障1：消息丢失通过可靠数据传输协议解决故障3：准备阶段中，服务器故障！协调器可以安全地中止事务并通知各个服务器中止故障4：提交阶段中，服务器故障！协调器不能中止事务！服务器须在恢复时提交！协调器恢复abortabort故障3：准备阶段中，服务器或协调器故障！
+
+--- Page 26 ---
+计算机系统工程：15.分布式系统提交点后故障
+26begincommitokclient客户端coordinator协调器A-M server服务器N-Z server服务器prepare数据准备协调器可以安全地中止事务无需通知各个服务器故障2：准备阶段前，服务器故障！故障1：消息丢失通过可靠数据传输协议解决故障3：准备阶段中，服务器故障！协调器可以安全地中止事务并通知各个服务器中止协调器不能中止事务！所有参与者须在恢复时提交！协调器恢复故障3：准备阶段中，服务器或协调器故障！okpreparecommitcommit故障4：提交阶段中，服务器或协调器故障！
+
+--- Page 27 ---
+计算机系统工程：15.分布式系统提交点后故障——应对
+27begincommitokclient客户端coordinator协调器A-M server服务器N-Z server服务器prepare数据准备协调器可以安全地中止事务无需通知各个服务器故障2：准备阶段前，服务器故障！故障1：消息丢失通过可靠数据传输协议解决故障3：准备阶段中，服务器故障！协调器可以安全地中止事务并通知各个服务器中止故障4：提交阶段中，服务器故障！协调器不能中止事务！所有参与者须在恢复时提交！故障3：准备阶段中，服务器或协调器故障！okpreparecommitcommit故障4：提交阶段中，服务器或协调器故障！协调器如何提高性能？客户端需要保存状态？完全可靠吗？在现实中实用性如何？
+
+--- Page 28 ---
+计算机系统工程：15.分布式系统假如协调员永久失效
+28begincommitokclient客户端coordinator协调器A-M server服务器N-Z server服务器prepare数据准备协调器可以安全地中止事务无需通知各个服务器故障2：准备阶段前，服务器故障！故障1：消息丢失通过可靠数据传输协议解决故障3：准备阶段中，服务器故障！协调器可以安全地中止事务并通知各个服务器中止故障4：提交阶段中，服务器故障！协调器不能中止事务！服务器须在恢复时提交！故障3：准备阶段中，服务器或协调器故障！okpreparecommit故障4：提交阶段中，服务器故障！如果协调器永久失效，该方案无法解决！
+
+--- Page 29 ---
+计算机系统工程：15.分布式系统可用性问题
+29begincommitokclient客户端coordinator协调器A-M server服务器N-Z server服务器prepare数据准备协调器可以安全地中止事务无需通知各个服务器故障2：准备阶段前，服务器故障！故障1：消息丢失通过可靠数据传输协议解决故障3：准备阶段中，服务器故障！协调器可以安全地中止事务并通知各个服务器中止故障4：提交阶段中，服务器故障！协调器不能中止事务！所有参与者须在恢复时提交！故障3：准备阶段中，服务器或协调器故障！okpreparecommitcommit故障4：提交阶段中，服务器或协调器故障！新问题：在当前协议中，如果某台服务器失效，那么该服务器存储的数据永久不可用。
+
+--- Page 30 ---
+计算机系统工程：15.分布式系统解决可用性问题
+30begincommitokclient客户端coordinator协调者A-M server服务器N-Z server服务器prepare数据准备协调器可以安全地中止事务无需通知各个服务器故障2：准备阶段前，服务器故障！故障1：消息丢失通过可靠数据传输协议解决故障3：准备阶段中，服务器故障！协调器可以安全地中止事务并通知各个服务器中止故障4：提交阶段中，服务器故障！协调器不能中止事务！所有参与者须在恢复时提交！故障3：准备阶段中，服务器或协调器故障！okpreparecommitcommit故障4：提交阶段中，服务器或协调器故障！新问题：在当前协议中，如果某台服务器失效，那么该服务器存储的数据永久不可用。方案：复制数据。多个副本。但是，当复制数据后，就需要考虑：          这些副本如何保持一致性？          它们保持何种程度（类型）的一致性？新的问题：分布式一致性=分布式写读连贯性！
+
+--- Page 31 ---
+计算机系统工程：15.分布式系统总结•能够保证两种原子性的抽象：事务处理-在事务处理抽象之上，更好地实施可靠性•方案-原子性：‣使用日志得到了更好的方案‣使用2PC保证多主机（分布式）的原子性‣提交点是重要概念，副本将带来一致性的问题-隔离：‣使用2PL进行保证31
+
+--- Page 32 ---
+计算机系统工程：15.分布式系统CAP定理
+
+--- Page 33 ---
+计算机系统工程：15.分布式系统3333分布式系统的设计目标分布式系统希望达成三种属性：-一致性（Consistency）：所有节点都能读到更新后的数据-可用性（Availability）：所有请求都能实时得到应答-分区容错性（Partitiontolerance）：当系统出现消息丢失或网络分区故障时，仍然可以提供服务三个属性，都是系统设计者所希望达成的目标！可以达成吗？
+
+--- Page 34 ---
+计算机系统工程：15.分布式系统3434例某电商有2个服务器:北方和 南方-所有北方用户连接到北方区-所有南方用户连接到南方区-货物库存共用在接受网络分区故障的前提下，一致性与可用性的选择：-一致性:所有用户都能看到实际的库存‣不一致:用户看到库存1，但实际是0-可用性:所有用户都可以随时购买货物(如果有库存)‣缺乏可用性:用户可能看到“暂时不能购买，请稍后重试”能够即一致，又可用吗？无法容忍网络故障！
+
+--- Page 35 ---
+计算机系统工程：15.分布式系统CAP定理
+分区容错性P可用性A一致性CPaxos2PCGossip
+
+--- Page 36 ---
+计算机系统工程：15.分布式系统3636CAP定理解读“P”显然是现实的要求-网络连通性通常是没有保障的AP:牺牲C-以网店为例，一致性缺失导致用户看不到缺货，下了订单-解释和红包就能解决问题CP:牺牲A-以航空公司为例，一致性导致用户看不到无票，下了订单-解释和红包解决不了问题，后果很严重-所以，为确保一致性，有时候会“请稍后重试...”
+
+--- Page 37 ---
+计算机系统工程：15.分布式系统3737CAP不是二元决策系统可能在可用性和一致性间折中，部分的A和部分的C-北方区和南方区发生网络分区时‣北方区可以保持可用‣而南方区不可用‣故障消除后，将北方区数据同步到南方区保持一致性
+
+--- Page 38 ---
+计算机系统工程：15.分布式系统3838总结：分布式相关的概念1.分布式系统：Distributed System-一组可以通信和消息交换的计算机2.分布式计算：Distributed Computing-研究分布式系统及其使用的学科3.分布式算法：Distributed Algorithm-用于解决分布式系统基本问题的算法-包括计算机算法和协议4.分布式应用（及应用算法）：Distributed Application-在分布式系统上解决应用问题
+
+--- Page 39 ---
+计算机系统工程：15.分布式系统3939分布式 vs 并行 vs 高性能计算并行计算 ≠ 分布式计算-全局时钟与独立故障高性能计算 ≈ 并行计算-将并行等技术应用于计算场景
+
+
+--- Page 40 ---
+计算机系统工程：15.分布式系统4040分布式系统特点1.并发2.缺乏全局时钟3.故障独立-……-差异：距离、时延、通信链路质量、算力等都可能存在巨大差异
+
+--- Page 41 ---
+计算机系统工程：15.分布式系统4141分布式系统需求1.快照 2.可靠广播3.检测：死锁、终止、垃圾4.计算：路由（第10章）、选举5.共识（课后阅读，第15章下）6.原子性提交（第15章上）-……
+
+--- Page 42 ---
+计算机系统工程：15.分布式系统4242分布式系统需求1.快照 →2.可靠广播3.检测：死锁、终止、垃圾4.计算：路由、选举5.共识6.原子性提交-……定义：获取全局各个节点的当前状态用于：其他算法的基础…例子：保存备份、计算死锁
+
+--- Page 43 ---
+计算机系统工程：15.分布式系统4343分布式系统需求1.快照2.可靠广播 →3.检测：死锁、终止、垃圾4.计算：路由、选举5.共识6.原子性提交 -……定义：将广播可靠发送至接收者（容忍故障）用于：发送/收集信息例子：通知
+
+--- Page 44 ---
+计算机系统工程：15.分布式系统4444分布式系统需求1.快照2.可靠广播3.检测：死锁、终止、垃圾→4.计算：路由、选举5.共识6.原子性提交 -……定义：发现全局是否存在死锁用于：死锁检测例子：出现死锁后调度回滚
+
+--- Page 45 ---
+计算机系统工程：15.分布式系统4545分布式系统需求1.快照2.可靠广播3.检测：死锁、终止、垃圾4.计算：路由、选举 →5.共识6.原子性提交 -……定义：选出一个节点作为组织者用于：令牌网…例子：丢失后生成令牌
+
+--- Page 46 ---
+计算机系统工程：15.分布式系统4646分布式系统需求1.快照2.可靠广播3.检测：死锁、终止、垃圾4.计算：路由、选举5.共识 →6.原子性提交 -……定义：多个节点达成相同决定用于：数据更新，状态确定例子：分布式账本
+
+--- Page 47 ---
+计算机系统工程：15.分布式系统4747分布式系统需求1.快照2.可靠广播3.检测：死锁、终止、垃圾4.计算：路由、选举5.共识 →6.原子性提交 -……
+不同挑战的共识：Fail-stop：  崩溃可知Crash：崩溃不可区分……A-d-Byzantine：消息可鉴别+拜占庭Byzantine：拜占庭=节点行为不可信拜占庭崩溃
+
+--- Page 48 ---
+计算机系统工程：15.分布式系统4848分布式系统需求1.快照2.可靠广播3.检测：死锁、终止、垃圾4.计算：路由、选举5.共识6.原子性提交 →-……定义：一组访问，全做 或 全不做用于：数据库系统/版本控制系统…例子：移动文件、移动数据
+
+--- Page 49 ---
+计算机系统工程：15.分布式系统4949分布式算法基本假设1.因为没有全局时钟，分布式算法使用逻辑时钟，即：‣时序能够保持因果关系即可2.分布式算法使用控制消息，能与其他算法的基本消息区分开
+
+--- Page 50 ---
+计算机系统工程：15.分布式系统50501. 快照算法-目标：获取当前各节点状态-用途：全局性质的计算依据‣备份恢复、出现死锁、存在垃圾、等-挑战：‣在运行中获取，而非暂停‣没有全局时钟-算法功能：‣获得“一致”的快照一致 vs.正确：           一致 =无矛盾    矛盾=违反执行的因果关系
+
+--- Page 51 ---
+计算机系统工程：15.分布式系统5151Chandy-Lamport算法流程1.信道分为出信道和入信道；2.发起者发送<marker>控制消息给所有邻接者，邻接者继续转发；3.第一次收到<marker>的节点，记录快照；4.此后，从其他入信道收到的消息，继续记录为该信道状态，直到该信道收到<marker>；5.从所有信道都收到<marker>，则该节点终止记录;6.所有节点都完成，则快照完成。
+
+
+--- Page 52 ---
+计算机系统工程：15.分布式系统5252正确性讨论-不存在这样的矛盾集合：‣{消息发送者发送前状态（无因），接收者接收后状态（有果）}-即：‣如某消息在marker之后，则它产生的结果一定都在marker后-思考：该算法是否假设了消息乱序的可能？
+
+
+--- Page 53 ---
+计算机系统工程：15.分布式系统53532. 广播算法-目标：将消息发给网络中所有节点-用途：收集信息‣终止检测、路由、选举-算法功能：‣遍历所有节点，每个节点至少一次
+
+--- Page 54 ---
+计算机系统工程：15.分布式系统5454Tarry's遍历算法思路-发起者发送token，token遍历所有节点并返回-可用于：生成树（发起者为树的root节点）算法描述：-节点在每个信道只发送一次token-节点依次将token转发到其他信道，最后发给首次收到token的信道
+
+
+--- Page 55 ---
+计算机系统工程：15.分布式系统5555正确性讨论假设-连通、无向图性质-token经过每个信道2次思考-为什么可遍历？
+
+
+--- Page 56 ---
+计算机系统工程：15.分布式系统56563.死锁检测死锁的概念-节点因为阻塞性等待其他节点或其所占有的资源形成的长久回路。-通信死锁与资源死锁分布式系统的死锁消除1.获得全局快照2.进行死锁检测3.调度进程回滚Chandy-Lamport快照算法 或 Lai-Yang快照算法等待图与Bracha-Toueg算法日志等数据存储方式
+
+--- Page 57 ---
+计算机系统工程：15.分布式系统5757等待图规则-边的规则：‣如p在等待q的回复，则p→q‣q回复后，该边消失-等待的关系：‣N-out-of-M，一般考虑以下情形-AND：M-out-of-M-OR：1-out-of-M-规则：‣只有非阻塞的节点才能回复‣等待N-out-of-M的节点收到N个回复后，解除阻塞，可以回复
+节点 → 节点节点 → 资源 → 节点
+
+--- Page 58 ---
+计算机系统工程：15.分布式系统5858Bracha-Toueg死锁检测算法1.获得全局快照（带序号）2.绘制等待图3.非阻塞节点在图上发送回复4.去除回复所对应的边5.检查各阻塞节点是否不再阻塞的‣如果有回到3‣否则，剩余的边为产生死锁依赖
+
+
+--- Page 59 ---
+计算机系统工程：15.分布式系统5959文献阅读与作业l论文：“TheByzantineGeneralsProblem”-论文发表在ACMTOPLAS上。作者是来自SRIInternational的LeslieLamport,RobertShostak,和 MarshallPease。其中LeslieLamport曾于2013年获得图灵将，是排版系统LaTeX的开发者，也是Paxos算法的发明者。
+
+
+--- Page 60 ---
+计算机系统工程：15.分布式系统6060文献阅读与作业l论文：“TheByzantineGeneralsProblem”-在分布式计算中，不同的计算机通过通讯交换信息达成共识而按照同一套协作策略行动。但有时候，系统中的成员计算机可能出错而发送错误的信息，用于传递信息的通讯网络也可能导致信息损坏，使得网络中不同的成员关于全体协作的策略得出不同结论，从而破坏系统一致性。拜占庭将军问题被认为是容错性问题中最难的问题类型之一。-论文探讨了在存在可能故障或恶意行为的组件时，如何在分布式系统中实现可靠的一致性。通过拜占庭将军们围攻城市的比喻来描述问题，其中一些将军可能是叛徒，试图阻止忠诚的将军们达成一致的行动计划。为了解决这一难题，提出了在各种条件下解决此问题的算法，确保所有忠诚的将军在面对叛徒行为时，仍能达成共同的决策。
+
+
+--- Page 61 ---
+计算机系统工程：15.分布式系统6161文献阅读与作业阅读论文时，请思考以下问题 1.是否只有在所有将军都能直接通信的情况下，才能解决拜占庭将军问题？2.使用不可伪造的书面消息(如数字签名)能否解决任意数量的将军和可能的叛徒之间的问题？作业：请回答以下问题1.拜占庭将军问题是什么 (它阐述了什么)?2.如何确保忠诚的将军能够达成一致的行动计划？3.拜占庭将军问题的解决方案能够应用于哪些计算领域？
+
+
+--- Page 62 ---
+计算机系统工程：15.分布式系统6262作业（系统评述）评价量表
+
+
+--- Page 63 ---
+计算机系统工程：15.分布式系统6363文献阅读与作业：拓展PracticalByzantineFaultToleranceandProactiveRecovery-1999年，MiguelCastro与BarbaraLiskov提出了实用拜占庭容错（PBFT）算法。-该算法能提供高性能的运算，使得系统可以每秒处理成千的请求，比起旧式系统快了一些。-“ACMTransactionsonComputerSystems”2002年11月，第20卷第4期。
+
+
+--- Page 64 ---
+第15章（上）结束
+
+--- Page 65 ---
+计算机系统工程：15.分布式系统
+BFT的正确性与复杂度分析︵手绘版︶
+
+--- Page 66 ---
+计算机系统工程：15.分布式系统15.2 分布式一致性
+
+--- Page 67 ---
+计算机系统工程：15.分布式系统6767lChandyKM,LamportL.Distributedsnapshots:Determiningglobalstatesofdistributedsystems[J].ACMTransactionsonComputerSystems(TOCS),1985,3(1):63-75.（快照算法）lLamportL.ThePart-TimeParliament[J].ACMTransactionsonComputerSystems16,2(May1998),133-169.Thispaperwasfirstsubmittedin1990,settingapersonalrecordforpublicationdelay.（Paxos算法）lLamportL,ShostakR,PeaseM.TheByzantineGeneralsProblem[J].ACMTransactionsonProgrammingLanguagesandSystems,1982,4(3):382-401.（拜占庭容错）lFischerMJ,LynchNA,PatersonMS.Impossibilityofdistributedconsensuswithonefaultyprocess[J].JournaloftheACM(JACM),1985.（FLP不可能定理）lDworkC,NaorM.Pricingviaprocessingorcombattingjunkmail[C]//Annualinternationalcryptologyconference.Berlin,Heidelberg:SpringerBerlinHeidelberg,1992:139-147.（工作量证明）lAdamBack.Hashcash,May1997.Publishedathttp://www.cypherspace.org/hashcash/.（HashCash机制）lBrewerEA.Towardsrobustdistributedsystems[C]//ProceedingsofthenineteenthannualACMsymposiumonPrinciplesofdistributedcomputing.ACM,2000.（CAP定理）67本章相关的参考文献
+
+
+--- Page 68 ---
+15.2 分布式一致性
+总结与课后作业引入：性能 → 可靠性 → 一致性 → 分布式原子性 → 分布式一致性→ 共识分布式一致性简介2PC和3PC共识机制Paxos共识机制区块链共识机制区块链简介PoW共识定义辨析分类方案演示分析问题2PC方案与问题3PC方案与问题FLP不可能定理15 分布式原子性与一致性
+
+--- Page 69 ---
+计算机系统工程：15.分布式系统6969性能 → 可靠性 → 一致性 → 分布式计算机系统工程的重要目标：-用不可靠的组件构建可靠、高效的系统，即：-在高可用性的前提下：‣服务更多用户，存储更大数据量，提供更快速度可靠性工程-识别、检测、处理错误，防止失效发生-逐步构造通用的抽象模块，逐层构造可靠性69第12章 性能并发、流水线 …第13章 可靠性检错、纠错、冗余 …模块间行为是否有正确性的约束？第14章 原子性与隔离影子副本、日志、两段锁 …第3章 命名第4章 模块化第5章 虚拟化- 一致性目标分布式环境下如何实现？第15章 分布式原子性与一致性2PC…         ？？
+
+--- Page 70 ---
+计算机系统工程：15.分布式系统7070问题的解决与发展保证原子性和隔离的抽象 ＝ 事务处理-更好地实施可靠性方案-原子性：使用日志更好保证-隔离：使用2PL进行保证但是日志和锁需要本地共享资源，不适用于分布式系统-分布式原子性：使用2PC但是无法应对服务器永久故障，需采用副本服务器进行容错-分布式一致性：使用？70
+
+--- Page 71 ---
+计算机系统工程：15.分布式系统分布式一致性简介
+
+--- Page 72 ---
+计算机系统工程：15.分布式系统7272分布式一致性与写读连贯性分布式一致性（consistency）：-多个存储单元副本，在更新后能读到相同的结果写读连贯性（wirte-read coherence / cache coherence）：-单一存储单元，可能包含缓存副本， 在更新后能读到一致的结果
+
+--- Page 73 ---
+计算机系统工程：15.分布式系统7373分布式一致性与共识一致性（consistency）：-多个副本对外呈现的数据状态是相同的共识（consensus）：-多个节点之间达成某种一致结果的过程关系-一致性描述的是结果状态，共识则是实现一致性的手段和前提-但达成某种共识并不意味着保障了一致性73
+
+--- Page 74 ---
+计算机系统工程：15.分布式系统7474分布式一致性分类一致性分为：-强一致性：每次读到的值都是最近一次更新的值-弱一致性：每次读到的值可能并不是最新的，可能是某个旧值‣弱一致性可以换来更高的性能和更好的可扩展性。‣最终一致性：在排除并发写的情况下，如果存在一个时刻（不是立刻）可以让系统达到强一致的状态，这种弱一致性叫做最终一致性,
+74
+
+--- Page 75 ---
+计算机系统工程：15.分布式系统7575一致性的强弱从分布式系统的逻辑时钟来看，由强到弱：-线性一致性（Linearizability，Herlihy & Wing 1990）:‣读操作可以访问到最近的写操作，最近的意义依据全局时钟。-顺序一致性（SequentialConsistency，Lamport 1979）:‣全局的读写顺序与每个节点程序的执行顺序一致。-因果一致性（CausalConsistency，Lamport 1978）:‣只有事件的因果关系（或偏序）被保持。
+
+--- Page 76 ---
+计算机系统工程：15.分布式系统2PC和3PC共识机制
+
+--- Page 77 ---
+计算机系统工程：15.分布式系统2PC共识机制
+77beginA-amountcommitokokclient客户端coordinator协调器主服务器A = A - amount副本服务器思路：任何更新、查询，须全体副本100%一致才行。问题：1. 阻塞-性能低：无超时机制。2. 需100%通过，条件苛刻，容错性差。3. 协调器是单点故障。ok共识机制不保证终止；但如果终止则一定是正确的结果。preparecommitnon liveblocking
+safe
+
+--- Page 78 ---
+计算机系统工程：15.分布式系统3PC共识机制
+78beginA-amountcommitokokclient客户端coordinator协调器主服务器A = A - amount副本服务器思路：引入超时机制。1.解决阻塞问题。2.假如准备到提交阶段有服务器崩溃，仍可以进行。问题：不确保正确。ok如果超时，则失败。preparecommitpre-commit如果超时，则提交。已提交。livenon-safe
+
+--- Page 79 ---
+计算机系统工程：15.分布式系统7979FLP不可能定理在网络可靠，存在节点失效（即便只有一个）的最小化异步模型系统中，不存在可以解决一致性问题的确定性算法。-即：允许节点失效情况下，纯粹异步系统无法确保一致性在有限时间内完成-FischerMJ,LynchNA,PatersonMS.Impossibilityofdistributedconsensuswithonefaultyprocess[J].JournaloftheACM(JACM),1985,32(2):374-382.-论文获得2021 Dijkstra奖79livenesssafetyFault-Tolerance
+
+--- Page 80 ---
+计算机系统工程：15.分布式系统8080回顾计算机科学中的不可能定理1.哥德尔不完备性定理：完备性与一致性不可兼得2.图灵停机问题：停机问题是不可判定的3.RICE定理：非平凡属性分析是不可计算的4.CAP定理：一致性、可用性、分区容错不可兼得5.FLP不可能定理：可终止、正确、分区容错不可兼得6.两将军问题：不可靠通信下不可能达成双方一致
+
+--- Page 81 ---
+计算机系统工程：15.分布式系统Paxos分布式共识机制
+
+--- Page 82 ---
+计算机系统工程：15.分布式系统8282Leslie Lamport
+82
+Forfundamentalcontributionstothetheoryandpracticeofdistributedandconcurrentsystems,notablytheinventionofconceptssuchascausalityandlogicalclocks,safetyandliveness,replicatedstatemachines,andsequentialconsistency.
+
+--- Page 83 ---
+计算机系统工程：15.分布式系统8383Paxos设计目标：-对分布式系统的某个值或行动达成一致（共识）需要考虑的系统属性:-正确性-分区容错性-中止性83
+
+--- Page 84 ---
+计算机系统工程：15.分布式系统8484Paxos中的角色角色：-客户端-提案者‣领导者-投票者‣法定多数（quorum）-学习者84网络
+客户端
+Acceptor
+Learner
+Proposer
+Proposer
+提案者
+Acceptor
+投票者
+Learner
+学习者
+一个节点可以担任多个角色
+领导者
+法定多数
+
+--- Page 85 ---
+计算机系统工程：15.分布式系统Paxos中的角色
+收到请求，运行协议
+保存协议状态
+达成一致后, 学习者执行请求 和/或发送回复给客户端
+发出请求
+客户端
+提案者
+投票者
+学习者
+领导者（
+Leader
+）= 选出的协调者（Coordinator）
+法定多数（
+Quorum
+）= 投票者的多数同意
+
+--- Page 86 ---
+计算机系统工程：15.分布式系统8686基本方案1.一个提案者决定成为领导者2.领导者提出一个值并征求投票者（多数）的接受3.领导者宣布结果或重试
+超过1个提案者同时希望成为leader怎么处理?
+如果出现网络分区（故障）怎么办？
+领导者在征求过程中崩溃怎么办？
+. . .
+领导者在获得结果之后、宣布结果之前崩溃怎么办？
+
+--- Page 87 ---
+计算机系统工程：15.分布式系统8787“Paxos政治学”入门Paxos包含若干轮（round），每一轮有唯一ID（N）每一轮都是异步的-无须时钟同步-如果节点在第 j 轮收到第j+1轮消息,中止当前轮，进入第j+1轮-设置超时，使用悲观策略每一轮又划分为阶段（Phase）-阶段也是异步的
+
+--- Page 88 ---
+计算机系统工程：15.分布式系统8888协议步骤: 阶段0
+客户端
+-
+发送请求给提案者
+请求网络
+客户端
+Acceptor
+Acceptor
+投票者
+学习者
+法定多数
+提案者
+
+--- Page 89 ---
+计算机系统工程：15.分布式系统8989协议步骤: 阶段1a (准备)领导者 -创建提案 N，发送请求法定多数通过
+N大于发送者见过所有以前的提案号网络
+客户端
+Acceptor
+Acceptor
+投票者
+学习者
+法定多数
+领导者
+提案
+N
+
+--- Page 90 ---
+计算机系统工程：15.分布式系统9090协议步骤: 阶段1b (承诺)投票者-如果提案号N大于所有之前的提案，则回复：1.承诺忽略之后所有小于N的提案；2.如果过去已接受提案，附加上该提案号和提案值；-否则忽略（拒绝）‣为什么不回复？网络
+客户端
+Acceptor
+Acceptor
+投票者
+学习者
+法定多数
+领导者
+承诺
+忽略未来小于N的所有提案
+
+--- Page 91 ---
+计算机系统工程：15.分布式系统9191协议步骤: 阶段2a (请求接受)领导者-如果收到法定多数的承诺（promise）1.为提案设定一个值V，V应为：已接受的提案号最大的值，如没有则使用本节点选择的值2.发送包含值V的“请求接受”(Accept?)给法定多数网络
+Acceptor
+Acceptor
+投票者
+学习者
+法定多数
+领导者
+请求接受
+(N,
+ 
+V)
+客户端
+
+--- Page 92 ---
+计算机系统工程：15.分布式系统9292协议步骤: 阶段2b (接受)投票者：-如果未承诺过编号高于N的提案，则1. 保存值V2. 发送接受消息(Accept-ok)给提案者和学习者-否则忽略该消息网络
+Acceptor
+Acceptor
+投票者
+学习者
+法定多数
+领导者
+接受
+(N,
+ 
+V)
+客户端
+学习者
+
+--- Page 93 ---
+计算机系统工程：15.分布式系统9393协议步骤: 阶段3 (学习)学习者:-如果收到法定多数的接受(Accept-ok)消息，则‣响应客户端 和/或 ‣执行该请求网络
+Acceptor
+Acceptor
+投票者
+学习者
+法定多数
+领导者
+客户端
+学习者
+
+--- Page 94 ---
+计算机系统工程：15.分布式系统9494Paxos参数设置
+提案者
+投票者
+学习者
+Paxos 
+节点
+提案者
+投票者
+学习者
+Paxos 
+节点
+提案者
+投票者
+学习者
+Paxos 
+节点
+. . .
+客户端
+客户端
+N
+a: 接受的最大提案ID
+V
+a: 
+N
+a
+ 
+所接受的值
+N
+h: 见过的最大提案ID
+M
+n: 本节点的提案ID
+Paxos
+：每
+轮
+，每个
+节
+点
+
+--- Page 95 ---
+计算机系统工程：15.分布式系统9595Paxos协议演示
+N
+a= 
+V
+a= null
+N
+h= N0:0
+N
+a= 
+V
+a= null
+N
+h= N1:0
+N
+a= 
+V
+a= null
+N
+h= N0:0
+Time
+<proposal, N1:1>
+M
+n= N1:1
+N
+h= N1:1
+N
+a= null
+V
+h= null
+N
+h= N1:1
+N
+a= null
+V
+h= null
+<promise, null, null>
+<promise, null, null>
+<accept, N1:1, V1>
+<accept, N1:1, V1>
+<proposal, N1:1>
+<accept
+-
+ok>
+<accept
+-
+ok>
+N
+h= N1:1
+N
+a= N1:1
+V
+h= V1
+N
+h= N1:1
+N
+a= N1:1
+V
+h= V1
+<decide, V1>
+<decide, V1>
+N
+a: 接受的最大提案ID
+V
+a: 
+N
+a
+ 
+所接受的值
+N
+h: 见过的最大提案ID
+M
+n: 本节点的提案ID
+
+--- Page 96 ---
+计算机系统工程：15.分布式系统9696Paxos协议分析为什么设置多个投票者？-防范单个投票者的失效导致的故障为什么不直接接受第一个提案？-多个领导者可能导致没有多数接受的结果-领导者故障如果有多个活动的领导者怎么办？-两个领导者能够同时得到法定多数吗?-所以…?
+
+--- Page 97 ---
+计算机系统工程：15.分布式系统9797Paxos协议分析V在什么时候能够选定？-领导者收到多数的承诺-多数投票者收到请求接受消息-领导者/学习者收到多数的接受消息
+
+--- Page 98 ---
+计算机系统工程：15.分布式系统9898练习题-假设投票者为A,B,和C.AandB同时也是提案者.-以下情况会发生吗？-如果不会，实际执行过程是什么样的？哪个值会被选定？1.A发送
+<proposal,
+1
+>
+请求
+，
+提案号
+1,收到A,B,和C 
+的回复2.A发送
+<accept,
+1
+,
+"foo">给A和C，获得回复.因为达到多数,A认为
+"foo"
+已被选定.但是,A发送
+<accept,
+1
+,
+"foo">给C 后崩溃3.B发送
+<proposal,
+2
+>请求，提案号
+2,收到B和C回复4.B发送
+<accept,
+2
+,
+"bar">给B和C, 获得回复,B认为 
+"bar"
+已被选定
+
+--- Page 99 ---
+计算机系统工程：15.分布式系统9999练习题演示
+A
+C
+B
+Time
+<proposal, 1>
+M
+n= 1
+<promise, …>
+<promise, …>
+<accept, 1, 
+foo
+>
+<proposal, 2>
+M
+n= 2
+<accept, 2, 
+bar
+>
+N
+a: 接受的最大提案ID
+V
+a: 
+N
+a
+ 
+所接受的
+值
+N
+h: 见过的最大提案ID
+M
+n: 本节点的提案ID
+
+--- Page 100 ---
+计算机系统工程：15.分布式系统100100练习题演示
+A
+C
+B
+Time
+<proposal, 1>
+M
+n= 1
+<promise, …>
+<promise, 1, foo>
+<accept, 1, 
+foo
+>
+<proposal, 2>
+M
+n= 2
+<accept, 2, 
+foo
+>
+N
+a: 接受的最大提案ID
+V
+a: 
+N
+a
+ 
+所接受的
+值
+N
+h: 见过的最大提案ID
+M
+n: 本节点的提案ID
+
+--- Page 101 ---
+计算机系统工程：15.分布式系统101101正确性分析假设学习者收到了提案值为V的法定多数的接受消息-说明：有法定多数的节点注册了V为什么V在未来不会被改变？分两种情况分析：‣1）这些节点在未来收到更高版本的准备消息时，会将V发给对方。因此没有提案者能够收集到法定多数的null消息，V不会被改变‣2）也不可能已经有节点收到了法定多数的null消息-假如这些消息的版本更高，那么接受消息就无法达成法定多数-假如这些消息的版本更低，那么这些消息就已经失效了-这也说明了为什么在阶段2和阶段3都需要法定多数
+
+--- Page 102 ---
+计算机系统工程：15.分布式系统102102面临的问题节点失败1.节点不包括在多数中2.恢复后，使用日志，可以了解过去的决定。领导者失败或协议丢失-开始新的一轮协议可能不会停止–问题!-寄希望于未来可以达成共识
+
+--- Page 103 ---
+计算机系统工程：15.分布式系统103103总结Paxos可保证一组节点达成对一系列事件的一致性结果-事件包括：命令/行为/状态更新-但不保证达成一致的终止时间Paxos可容忍各类故障，但不能容忍恶意攻击-恶意攻击怎么办？1.区块链共识机制2.课后阅读《TheByzantineGeneralsProblem》
+
+--- Page 104 ---
+计算机系统工程：15.分布式系统区块链共识机制
+
+--- Page 105 ---
+计算机系统工程：15.分布式系统105105区块链（blockchain）主要形式是公有链（public blockchain）-完全去中心化的分布式账本-基本需求：‣账本是唯一的‣参与者是匿名、分布式的‣信任是没有的‣中心权威是不存在的-复杂现实问题，你有什么思路？去中心化、无信任的共识我们有什么？1.数字证书2.数字签名3.消息鉴别算法
+为什么无中心难以形成可靠的电子货币体系？为什么黄金货币可以无中心化？
+
+--- Page 106 ---
+计算机系统工程：15.分布式系统106106区块链的共识机制PoW共识-工作量证明（Proof of Work），最早算法由Dwork提出，主要思想来源于HashCash-最知名应用：比特币（市值1,000,000,000,000美元）等区块链PoW思路-如何防止资源被滥用或破坏？-使用资源的用户首先进行耗时巨大的复杂运算（投入）‣运算正确性要能被快速检验-以投入作为担保，使用资源（获得回报）‣如果有违规行为，则投入会被扣除，且资源无法使用难点
+
+--- Page 107 ---
+计算机系统工程：15.分布式系统107107HashCash最早设计用于对抗垃圾邮件垃圾邮件的关键特性：-发送者能力与接收者能力的不对等针对性设计应对机制：-发送邮件需要进行一定的计算，即工作量-计算要消耗时间， 也不能有捷径-验证要简单-发送垃圾邮件的效率大大降低，失去原有特性如何产生工作量呢？
+
+--- Page 108 ---
+计算机系统工程：15.分布式系统108108HashCash如何产生和验证工作量呢？-用邮件的收件地址、发送时间+随机数counter进行Hash计算，得到1个160比特的值‣要求该值的前20位为0-假设每次计算需要1000个CPU时钟周期，值随机分布‣符合要求的值的计算量约为1000*1M ≈ 1G‣按主流CPU主频，约1秒左右算法有效吗？
+
+--- Page 109 ---
+计算机系统工程：15.分布式系统109109HashCash算法有效吗？-发送方需进行计算‣计算量较大，且通过调整 "0" 的个数精准可控‣没有捷径，由Hash算法的性质决定-接收方容易验证‣仅需计算1次即可（发送者的百万分之一）算法如何应用于去中心化账本呢？
+
+
+--- Page 110 ---
+计算机系统工程：15.分布式系统110110PoW设计：假设与需求假设-交易记录本身是可以验证真伪的，交易包括‣账户合法获得货币的记录‣账户间的货币转移基本需求-在没有信任和权威机构的前提下，达成共识，并产生记录。
+
+
+--- Page 111 ---
+计算机系统工程：15.分布式系统111111PoW设计：基本设计基本设计1.定时收集新的交易记录产生一页账本，称之为区块；2.记账者在产生区块的过程中必须投入工作量；3.如果区块中的记录存在错误，那么该区块会被记账者抛弃；4.如果区块被记账者认可，那么合法区块的记账者获得奖励；问题1：工作量模仿HashCash，要求记账者为区块计算Hash值，目前已经要求超过280个0。问题2：抛弃与奖励① 账本为链式结构，每个区块中包含上一区块的hash值② 假如1个区块有2个后续区块，那么随时间推移，长者获胜，短者被抛弃③ 重要！合法区块的记账者，都会自动得到奖励（“coinbase”12.5 BTC）！
+
+--- Page 112 ---
+计算机系统工程：15.分布式系统112112PoW分析：正确性正确性分析-记账者能做哪些破坏？‣记录一条签名不合法的交易记录‣记录一条“双花”记录-为什么破坏不会发生？‣假设1名记账者记录错误区块‣其他人发现其错误，不接续该区块‣区块链出现分叉，短链被抛弃‣造假者蒙受损失，因此理性参与者不会造假！双花记录示例1月1日   小明收入10元（注：之前为0）……5月1日  小明转给小红10元……6月1日  小明转给小刚10元（注：双花！虚假交易）假如造假团伙的算力超过其他人，假的区块占据优势长度怎么办？
+
+--- Page 113 ---
+计算机系统工程：15.分布式系统113113PoW分析：主要问题主要问题1.资源浪费‣大量的哈希运算，需要电力和软硬件资源，哈希值除了确保诚实没有其他的作用2.性能低‣出块时间慢，交易确认更慢，区块容量小3.算力集中化的两难问题‣集中化有益于矿工降低风险、稳定收益，但对整个区块链产生威胁能否改进？
+
+--- Page 114 ---
+计算机系统工程：15.分布式系统114114PoW分析：更多细节实现的细节问题1.如何对数据进行更高效的检索和验证？2.如何让工作量证明与请求者身份进行绑定？3.工作量证明能否伪造交易记录？-1：使用Merkle树（《数据结构与算法》或《现代密码学》）-2和3 ：在第16章“计算机系统安全”中涉及
+
+--- Page 115 ---
+计算机系统工程：15.分布式系统115115其他的区块链共识机制股权证明（PoS）-根据用户持有的资产数量来选择下一个区块的生成者-恶意行为可扣除资产授权股权证明（DPoS）-用户将权力授权给部分拥有稳定服务器的代表-代表监管区块链的运行实用拜占庭容错（PBFT）-以计算为基础，没有奖励-所有用户参与投票，少于（N-1）/3个节点反对则通过
+
+--- Page 116 ---
+计算机系统工程：15.分布式系统116116
+现实中的分布式系统 Apache HadoopZooKeeper是开源分布式协调服务，是Google Chubby的开源实现。设计目标是封装复杂易错的分布式一致性服务，构成高效可靠的原语集，并提供一系列易用的接口。
+
+--- Page 117 ---
+计算机系统工程：15.分布式系统117117现实中的分布式系统 Apache Hadoop开源软件工具集-目的：基于网络进行大规模分布式数据存储与计算-模块‣公共模块：Hadoop Common，包含库和工具‣分布式存储：分布式文件系统HDFS（思想来自GFS）‣管理调度模块：Hadoop YARN，管理计算资源，调度用户应用‣分布式计算：MapReduce模型Hadoop生态系统-Pig,  Hive, HBase, Phoenix, Zookeeper, ……-语言，数据仓库（支持SQL查询），非关系分布式DB，大规模并行关系DB引擎，分布式协调服务
+
+--- Page 118 ---
+计算机系统工程：15.分布式系统118118重要术语中英文对照二阶段提交：two-phasecommit一致性：consistency可用性：availability分区容错性：partitiontolerance分布式系统：distributedSystem分布式计算：distributedComputing分布式算法：distributedAlgorithm分布式应用：distributedApplication拜占庭容错：Byzantinefaulttolerance共识：consensus写读连贯性：write-readcoherence /cachecoherence工作量证明：Proof of Work
+
+
+--- Page 119 ---
+计算机系统工程：15.分布式系统119119lChandyKM,LamportL.Distributedsnapshots:Determiningglobalstatesofdistributedsystems[J].ACMTransactionsonComputerSystems(TOCS),1985,3(1):63-75.（快照算法）lLamportL.ThePart-TimeParliament[J].ACMTransactionsonComputerSystems16,2(May1998),133-169.Thispaperwasfirstsubmittedin1990,settingapersonalrecordforpublicationdelay.（Paxos算法）lLamportL,ShostakR,PeaseM.TheByzantineGeneralsProblem[J].ACMTransactionsonProgrammingLanguagesandSystems,1982,4(3):382-401.（拜占庭容错）lFischerMJ,LynchNA,PatersonMS.Impossibilityofdistributedconsensuswithonefaultyprocess[J].JournaloftheACM(JACM),1985.（FLP不可能定理）lDworkC,NaorM.Pricingviaprocessingorcombattingjunkmail[C]//Annualinternationalcryptologyconference.Berlin,Heidelberg:SpringerBerlinHeidelberg,1992:139-147.（工作量证明）lAdamBack.Hashcash,May1997.Publishedathttp://www.cypherspace.org/hashcash/.（HashCash机制）lBrewerEA.Towardsrobustdistributedsystems[C]//ProceedingsofthenineteenthannualACMsymposiumonPrinciplesofdistributedcomputing.ACM,2000.（CAP定理）119本章相关的参考文献
+
+
+--- Page 120 ---
+第15章 结束

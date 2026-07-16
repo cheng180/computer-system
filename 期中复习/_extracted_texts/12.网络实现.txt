@@ -1,0 +1,274 @@
+--- Page 1 ---
+2026/4/17
+1计算机系统工程：10.网络分层实现10. 分层设计实现
+11
+计算机系统工程：10.网络分层实现22lClaudeE.Shannon.Amathematicaltheoryofcommunication.BellSystemTechnicalJournal27(1948),379–423&623–656.lClarkD.ThedesignphilosophyoftheDARPAInternetprotocols[C]//SymposiumproceedingsonCommunicationsarchitecturesandprotocols.1988:106-114.lDavidD.ClarkandDavidL.Tennenhouse.Architecturalconsiderationsforanewgenerationofprotocols.ACMSIGCOMM’91Conference:CommunicationsArchitecturesandProtocols,inComputerCommunicationReview20,4(September1990),200–208.lVintonG.CerfandPeterT.Kirstein.Issuesinpacket-networkinterconnec-tion.ProceedingsoftheIEEE66,11(November1978),1386–1408.2本章相关的参考文献
+2
+
+--- Page 2 ---
+2026/4/17
+2回   顾萌芽9.1尽力而为的网络模型分组交换分组广播目标、约束与挑战基本方法异步复用分组转发排队问题基本问题
+尽力而为9.2分层的网络设计思想点到点网络端到端123网络模型时延新的挑战排队论
+乱序故障拥塞……引入通信的抽象链路的用途更多的需要具体的需求
+第10章网络分层设计时延抖动丢包第9章网络设计思想（讲授提纲）目标：健壮的共享机制约束：通信本身的物理性质挑战：多数量级的参数跨度课程阶段性总结
+3
+提供服务提供服务为应用提供服务来自通信媒介的服务（讲授提纲）链路层策略方法1.物理传输2.封装成帧3.错误处理4.接口实现网络层策略方法1.编址2.路由3.层级结构4.错误管理5.网络地址转换端到端层策略方法1.传输协议2.防止丢包3.消除重复包4.发现差错5.流量控制第11章 作为总体的网络系统4
+
+--- Page 3 ---
+2026/4/17
+3计算机系统工程：10.网络分层实现10.1 链路层策略方法
+56
+10.1链路层策略方法①物理传输②封装成帧④接口实现③错误处理作业12.1链路层设计3个任务
+6
+
+--- Page 4 ---
+2026/4/17
+4
+计算机系统工程：10.网络分层实现77① 物理传输1.同步：收发者在约定的时间片段，同时设置/观测物理量-在同一芯片上，可用同步传输-例如：MOV AX BX-正确性假设1.电压在公差内2.无电气干扰3.时钟周期间隔满足传播时间要求寄存器AX寄存器BX
+需要几根线？是否适用远距离传输？7
+计算机系统工程：10.网络分层实现88① 物理传输2.异步：收发者未约定时间片，接收方完成后给予反馈-对于不同模块，常用异步传输-例‣3线异步协议1.发送方设置ready 信号2.接收方完成后设置acknowledge信号-数据率（单位时间可传输的数据）与传播距离的关系？‣距离增长，传播时间增长，数据率下降!
+是否适用远距离传输？8
+
+--- Page 5 ---
+2026/4/17
+5
+计算机系统工程：10.网络分层实现99① 物理传输串行同步：适用于远距离传输-同步：双方都知道时间片大小-串行：单线传输比特流-基本方案：高电平1，低电平0问题：-距离和干扰导致信号：衰减、时间偏移-如何提高抗干扰能力？方案-相位编码：1和0都包含高电平，1和0都有电平跳变
+9
+计算机系统工程：10.网络分层实现1010相位编码相位编码 - 曼彻斯特编码：-0=低电平-高电平，1=高电平-低电平    -收益：抗干扰、自同步、实现简单 -开销：最大数据率减半※差分曼彻斯特编码：-类似曼彻斯特，但只规定起始有跳变为0，无跳变为1。0和1是相对的，而曼彻斯特的0和1是绝对的。更多关于物理传输的问题，通过讲义自学-带宽、C/W、BER（biterrorrate）10
+
+--- Page 6 ---
+2026/4/17
+6
+计算机系统工程：10.网络分层实现1111② 封装成帧成帧：帧是链路层的数据单元，如何从比特流中提取出帧？-常用方法（定界）：‣为帧加上特定模式的首和尾‣对帧内数据进行位填充-例：‣使用连续7个1做帧的头和尾‣对负载中的7个1予以处理1110110011011111111011001101111111111111111111111011001101111101111111111111111
+计算机系统工程：10.网络分层实现1212③ 错误处理使用检错码可发现错误，但检出的错误如何处理？1.丢弃2.请求重发3.使用纠错码思考：开销是什么？实际应用：-联合使用，简单纠错+丢弃，取得可靠性和性能的折中
+为什么检错码可以检错？什么样的检错码可以纠错？
+12
+
+--- Page 7 ---
+2026/4/17
+7
+计算机系统工程：10.网络分层实现1313④ 接口实现基本原语：link_send 和 network_handle1.link_send(data_buffer,link_identifier)2.network_handle(data_buffer,link_identifier)-假设上下层各只有唯一的协议-如果有多个网络层和链路层协议，如何标示请求者和服务者呢？
+网络层链路层什么含义？如何体现了从网络到链路的转换？载荷
+13
+计算机系统工程：10.网络分层实现1414④ 接口实现复用原语1.link_send(data_buffer,link_identifier,link_protocol,network_protocol)2.network_handle( ... )参数含义-link_protocol：‣用哪个链路层协议‣支持多链路层协议-network_protocol：‣网络层哪个协议调用的‣传给对等方时，network_handle处理时分派给正确的模块‣支持链路复用
+网络层链路层link_sendnetwork_handle
+14
+
+--- Page 8 ---
+2026/4/17
+8
+计算机系统工程：10.网络分层实现1515④ 接口实现 - link_send代码讨论：1.功能？2.考虑？structure framestructure checked_contentsbit_string net_protocol//多路复用参数bit_string payload//载荷数据bit_string checksumprocedure link_send (data buffer, link_identifier, link_protocol, network_protocol)frame instance outgoing_frameoutgoing_frame.checked_contents.payload←data_bufferoutgoing_frame.checked_contents.net_protocol←network_protocolframe_length ←length(data buffer) + header_lengthoutgoing_frame.checksum←checksum (frame.checked_contents, frame_length)sendproc ←link_protocol_proc[link.protocol]//选择链路协议sendproc (outgoing_frame, frame_length, link_identifier)//发送帧15
+计算机系统工程：10.网络分层实现1616④ 接口实现 - network_handle代码课下思考：如何实现network_handle？
+16
+
+--- Page 9 ---
+2026/4/17
+9
+计算机系统工程：10.网络分层实现1717作业12.1MTU与BER-链路协议通常会根据链路情况设置MTU数值，即：最大传输单元（maximum transmission unit），其发送的帧均不能大于MTU。-问题：‣为什么需要设置MTU？‣如果该链路协议的BER（比特误码率）是稳定和已知的，它是如何影响MTU的？
+17计算机系统工程：10.网络分层实现10.2网络层策略方法
+18
+
+--- Page 10 ---
+2026/4/17
+101910.2 网络层策略方法①编址②路由④错误管理③层级结构⑤NAT19
+计算机系统工程：10.网络分层实现2020网络层（因特网）网络层最大的挑战是什么？-一种设计，面对悬殊的参数（性能指标、流量负载、接入点数量）‣KIS系统设计原则，E2E网络设计原则网络层概念-网络（network）-网络地址（net.addr.）-网络接入点（net.addr.point）-源（source）-目的（destination）20
+
+--- Page 11 ---
+2026/4/17
+11
+计算机系统工程：10.网络分层实现2121① 编址（addressing）将目的地址与数据进行关联1.network_send (segment_buffer,destination,network_protocol,end_layer_protocol)2.network_handle(packet,network_protocol)链路层：link_send(data_buffer,link_identifier,link_protocol,network_protocol)这里需解决什么问题？下一页代码寻找答案仍然多对多
+21
+计算机系统工程：10.网络分层实现2222从编址到路由structure packetbit_string sourcebit_string destinationbit_string end_protocolbit_string payloadprocedure network_send(segment_buffer, destination, network_protocol, end_protocol)packet instance outgoing_packetoutgoing_packet.payload ←seqment_bufferoutgoing_packet.end_protocol ←end_protocoloutgoing_packet.source ←MY_NETWORK_ADDRESSoutgoing_packet.destination ←destinationnetwork_handle(outgoing_packet, net_protocol)procedure network_handle(net_packet, net_protocol)packet instance net_packetif net_packet.destination ≠ MY_NETWORK_ADDRESS thennext_hop ←lookup(net_packet.destination, forwarding_table)link_send (net_packet, next_hop, link_protocol, net_protocol)elsegive_to_end_layer (net_packet.payload, net_packet.end_protocol, net_packet.source)
+22
+
+--- Page 12 ---
+2026/4/17
+12
+计算机系统工程：10.网络分层实现2323路由的转发表举例
+使用举例：A→D-A的转发表：通过链路1发往G-G的转发表：选择通过链路3发往J（目标D）-J的转发表：选择链路1到D
+A的转发表G的转发表
+23
+计算机系统工程：10.网络分层实现2424② 路由问题：转发表如何建立？-人工计算（Dijkstra）‣收集网络链路的所有信息，计算出每个节点的最优转发表‣思考：计算量~规模？计算频率~规模？突发故障~怎么办？人工建立转发表的问题-1 规模增长后，计算量太大-2 链路加入/退出、损坏/修复，不能经常更新-3 网络拥塞时，不能及时迅速调整24
+
+--- Page 13 ---
+2026/4/17
+13
+ADI SHAMIRLEONARD ADLEMAN2002RONALD RIVESTFREDERICK BROOKS
+MARTIN HELLMAN9.网络设计思想10.网络分层设计2004 
+VINTON CERFROBERT KAHN1.系统与复杂性6.虚拟链路
+15.分布式系统2.构造抽象计算机系统3.命名4.模块化5.虚拟化
+16.计算机系统安全11.网络系统总体
+7.虚拟内存8.线程12.性能
+HERBERT SIMON1975BUTLER LAMPSON1992
+BARBARA LISKOV2008
+1999
+SIR TIM BERNERS-LEE2016
+WHITFIELD DIFFIE2015
+SHAFI GOLDWASSER2012
+SILVIO MICALI
+JIM GRAY1998
+CHARLES BACHMAN1973
+EDGAR CODD1981
+MICHAEL STONEBRAKER2014
+JOHN COCKE1987
+DAVID PATTERSON2017FERNANDO  CORBATO1990DENNIS RITCHIEKENNETH THOMPSON1983JOHN MCCARTHY1971MARVIN MINSKY1969
+LESLIE LAMPORT2013
+BOB METCALFE2022EDSGER DIJKSTRA197213.可靠性14.原子性与一致性
+JOHNHENNESSY25
+计算机系统工程：10.网络分层实现2626② 路由问题：转发表如何建立？-自动路由算法1.静态路由（static routing）：不考虑变化和故障-在网络情况已知的情况下，计算当前转发表-能否分布式计算？2.自适应路由（adaptive routing）：考虑变化、故障-如何随时计算和分发？‣实现方案-可计算路由的转发器 → 路由器（router）= 转发器 + 路由计算器-路由计算器需要交换数据？路由协议（routing protocol）26
+
+--- Page 14 ---
+2026/4/17
+14
+计算机系统工程：10.网络分层实现2727路由算法建立转发表的关键问题之一：协调-为什么？如何算出全局协调的转发表？是互联网最重要的算法之一，很多尝试，很多失败，并没有终极答案。
+27
+计算机系统工程：10.网络分层实现2828路由算法小网络的好算法：path vector exchange（路径向量交换）-路径向量：节点间的完全路径，用节点序列（向量）表示‣例如：<A，H，J，E>-算法步骤：1.路径广播（path advertising）2.路径选择（path selection）3.迭代4.完成并写入28
+
+--- Page 15 ---
+2026/4/17
+15
+计算机系统工程：10.网络分层实现2929第1步：路径广播1. 发送 <自己的地址, 路径向量>给所有直接邻居-链路：沿所有链路-协议：使用PATH_EXCHANGE协议-以G为例：
+G的转发表的开始状态发送给所有邻居29
+计算机系统工程：10.网络分层实现3030第2-4步2. 将收到的信息合并进自己的路径向量-合并方法：收到的路径前置上本节点，是否纳入？两种情况：1.新终点的路径全纳入2.旧终点路径选择更优3. 迭代-重复1、2-直到找到全部终点4. 写入-写入（静态）转发表问题：更优的标准是什么？‣跳数少？‣数据率高？‣负载或排队少？30
+
+--- Page 16 ---
+2026/4/17
+16
+计算机系统工程：10.网络分层实现3131路径向量交换过程
+JE和KE，择优31
+计算机系统工程：10.网络分层实现3232自适应算法-基本算法：判断出网络拓扑变化时，重新、从头进行计算-优化算法：使用当前路径向量作为基础进行计算‣删除：-删除包含失效链路的路径，并广播所有路径向量-邻居节点根据此信息删除包含该链路的路径，如何获得新路径？‣新增：-增加包含新链路的更优路径，并广播该路径向量-邻居节点根据此信息决定是否更新自己的路径链路失效收敛问题32
+
+--- Page 17 ---
+2026/4/17
+17
+课下复现该算法：
+33
+计算机系统工程：10.网络分层实现3434路由算法的评价1.算法收敛吗? 2.如果收敛，收敛速度多快? 3.如果很快，对链路失效的更新也很快吗? 4.如果收敛，算法收敛前转发流量是安全的吗? -不安全的例子：loop-应对loop的方法：hop limit。5.算法适用于多大的网络规模? 34
+
+--- Page 18 ---
+2026/4/17
+18
+计算机系统工程：10.网络分层实现3535进一步学习安全用途-可用于实施路由限制策略（restrictive routing policie）-国家安全路由算法与协议-路由协议复用在链路层上-因特网上同时运行多个路由协议-至少再自学一种其他路由算法，并与路径向量交换做比较
+35
+计算机系统工程：10.网络分层实现3636③ 层级结构问题：大规模网络1.G规模的唯一名称2.G规模的路径向量方案：层级结构（hierarchy）-分而治之‣命名‣寻址-网络地址变成：区域(region) + 站点(station)‣例：211.64.142.7   [ping一下试试看]36
+
+--- Page 19 ---
+2026/4/17
+19
+计算机系统工程：10.网络分层实现3737③ 层级结构1.分配：-权威机构分配区域号，区域分配站点号-ABCD四类区域号2.转发：-区域至少需要1个边界跨区域节点-转发表区分内部和外部转发3.矛盾：-区域划分与转发器设置
+37
+计算机系统工程：10.网络分层实现3838IP地址的不均衡与中国网络的发展                                      2019年，全球40多亿个IPv4地址全部分配完毕。                                      中国拥有343,881,984个，约占所有地址的8%。但中国储备了全球最多的IPv6地址。IPv6为中国互联网发展打开了一个新的创新空间……但未来的发展，仍要靠技术获得话语权！
+38
+
+--- Page 20 ---
+2026/4/17
+20
+计算机系统工程：10.网络分层实现3939※IPv4的子网传统子网-A（0开头）、B（10）、C（110）、D（1110）、E（1111）-默认掩码：/8、/16、/24、不适用（组播）、不适用（实验）-私有：A类10.*、B类172.16-31*.、C类192.168.*CIDR子网-形如 IP地址/x，其中/x 含义为：前x为网络前缀，后面为主机位‣可以计算出该网段所有网络地址-但其中主机位全0表示该网络，全1表示广播地址39
+计算机系统工程：10.网络分层实现4040
+※IPv4首部版本：04首部长度：含可选项，以4B为单位优先级与服务类型-优先级3bits-服务类型4bits-保留1bit总长度：IP包长度标识：相同表示属于同一分片标志：R DF MF。 DF=0表示分片，MF=1表示还有分片。片偏移：表示该包载荷拼接时的偏移量，以8B为单位TTL、协议号、首部校验和、源地址、目的地址40
+
+--- Page 21 ---
+2026/4/17
+21
+计算机系统工程：10.网络分层实现4141※IPv6首部IPv6首部（固定40字节）-|Version|TrafficClass|FlowLabel|4字节-|PayloadLength|2字节-|NextHeader|HopLimit|2字节-|SourceAddress(128bits)|16字节-|DestinationAddress(128bits) |16字节-Version = 6，Hop Limit = TTL扩展首部-扩展首部是可选的，一部分扩展首部是必须支持的（但不必须使用）41
+计算机系统工程：10.网络分层实现4242④ 错误管理常见错误1.路由器缓冲区满2.目标不存在3.参数不能识别4.跳数超长（TTL到零）是否应报告？-尽力而为的网络：不报告-工程折中：少量报告为什么包损坏不报告？网络层的错误管理产生了端到端的服务产生了端到端的监听42
+
+--- Page 22 ---
+2026/4/17
+22
+计算机系统工程：10.网络分层实现4343错误管理机制带来的设计机会利用已有设计获得额外收益询问包进行主机存活判断跳数超限错误探测途径点的地址（traceroute）询问包的时延进行网络拥塞判断询问包的大小发现MTU43
+计算机系统工程：10.网络分层实现4444⑤ 网络地址转换（NAT）-现象观察：‣因特网地址分成多个层级‣层级内部可以有自己的上下文‣下层分配对上层是隐藏的‣区域的边界存在对内和对外两个方向的转发-设计机会：‣因特网地址只用于边界外；‣边界内使用内部地址‣在边界进行地址转换-设计收益：资源共用、隐藏拓扑、安全44
+
+--- Page 23 ---
+2026/4/17
+23两层的包处理
+网络层看到的报文段（segment）网络层发出的包（packet）链路层看到的包（packet）链路层发出的帧（frame）链路上传输的帧（frame）示例主机端发出的报文段（segment）两层工作示例
+45计算机系统工程：10.网络分层实现10.3 端到端层策略方法
+46
+
+--- Page 24 ---
+2026/4/17
+244710.3 端到端层策略方法①传输协议②防止丢包④发现差错③消除重复包⑤流量控制47
+计算机系统工程：10.网络分层实现4848尽力而为的网络 → 应用的各种需求不保证：1.时间2.顺序3.正确性4.目的地5.成功需要：1.可靠性2.性能3.安全性-特别是‣不同程度保障端到端双向传输-传输协议（transportprotocol）48
+
+--- Page 25 ---
+2026/4/17
+25
+计算机系统工程：10.网络分层实现4949① 传输协议原语V1：非复用版本-send_message(destination,message)-upcall：deliver_message(message)原语V2：服务复用版本 -send_message(destination,service_port,message)‣端口（port）是什么？对应了应用还是应用实例？原语V3：请求复用版本-send_message(destination,service_port,reply_port,message)49
+计算机系统工程：10.网络分层实现5050典型协议UDP（User datagram protocol）1.复用：port2.校验：checksum-用于‣简单的请求/应答服务，如NTP、DNS‣应用自己构建的消息传输协议TCP（Transmission control protocol）RTP（Real-time transport protocol）50
+
+--- Page 26 ---
+2026/4/17
+26
+计算机系统工程：10.网络分层实现5151典型协议UDP（User datagram protocol）TCP（Transmission control protocol）1.顺序2.不丢包3.不重复4.适度完整性5.流量控制（flow control）RTP（Real-time transport protocol）
+用于？
+51
+计算机系统工程：10.网络分层实现5252典型协议UDP（User datagram protocol）TCP（Transmission control protocol）RTP（Real-time transport protocol）-在UDP之上（也可看做插接层）-(－)关闭校验-(＋)增加时间戳-重视时间-容忍差错-丢弃乱序如何学习更多协议？RFC有最详细协议描述应多关注原理而非细节
+用于？52
+
+--- Page 27 ---
+2026/4/17
+27
+计算机系统工程：10.网络分层实现5353②防止丢包：计时器重复发送请求直到收到确认-发送者1.发送数据包，包含一次性随机数（nonce）2.保存副本3.设置计时器 ＞往返时间（round-triptime，RTT）-接收者‣发送回应包，包含收到包中的nonce-发送者‣如收到回应，清计时器，丢弃副本‣计时器超时，重发53
+计算机系统工程：10.网络分层实现5454计时策略固定计时-大于rtt自适应计时-用rtt的指数移动加权平均（EWMA）代替rtt-改进：收到相同确认，立即增大计时器否定应答（NAK）-接收者推算丢包，发出NAK-NAK包含丢包的序号集合‣发包的nonce改为序列号权衡：接收者怎么判定丢包？讨论：还需要timer吗？
+54
+
+--- Page 28 ---
+2026/4/17
+28
+计算机系统工程：10.网络分层实现5555动态序列值的平均值的一种（最常用）计算方法-α：衰减因子，α<1-下标/指数：表示时间-1-α：用作归一化，绝对值关系转为相对值关系特点-旧的观测值权重迅速下降-易于计算
+指数移动加权平均
+55
+计算机系统工程：10.网络分层实现5656③消除重复包问题：防止丢包导致的副作用——重复包方法：在接收端设置状态-问题：无穷增长的nonce列表-改进：发送包携带已收到确认的最大序号max‣接收端可丢弃max之下的所有nonce-问题：最后1个nonce？‣关闭端口，旧nonce可以安全抛弃‣接受不完美，根据可能重发次数n，设置n倍rtt为丢弃时间56
+
+--- Page 29 ---
+2026/4/17
+29
+计算机系统工程：10.网络分层实现5757④ 发现差错保障数据完整性方法：校验和（checksum）= 不变量-讨论1：收到差错包，是否需要立即发送NAK？‣不发送，仅丢弃‣但链路层一般会立即告知，为什么？-讨论2：链路层有校验和，端到端层有无必要？‣错误层次不同-讨论3：校验和可靠吗‣算法与错误种类决定57
+计算机系统工程：10.网络分层实现5858⑤ 流量控制连续发送问题1.不连续发送（lock-step，锁步）：性能低2.理想的连续发送（overlapping，交叠）：形成流水线‣性能带来复杂性（回顾第1章）3.实际方案：接收端避免瓶颈，设置“接收窗口”（window）‣固定窗口：显式发送‣滑动窗口：通过ACK移动窗口的位置
+58
+
+--- Page 30 ---
+2026/4/17
+30
+计算机系统工程：10.网络分层实现5959身份鉴别与机密性TCP/IP协议的设计假设：善意环境新假设：任何组件均可能有恶意-方法：‣签名与验证：sign & verify‣加密与解密：encrypt & decrypt-教训：错误的安全机制不如没有安全机制-第16章专题讲授59
+计算机系统工程：10.网络分层实现6060传输协议之外的端到端协议建立在传输协议之上的（绝大多数）1.文件传输、共享与访问：FTP、SMB、NFS2.远程过程调用（RPC）：SOAP、gRPC-这两种概念上归于表示层（presentationprotocol）‣为什么？在不同平台进行数据格式转换3.HTTP、SMTP、TLS、IMAP、SSH、DNS建立在网络层协议之上的（少数）-路由协议：OSPF、RIP……-网络层错误报告协议：ICMP60
+
+--- Page 31 ---
+2026/4/17
+31
+提供服务提供服务为应用提供服务来自通信媒介的服务（讲授提纲）链路层策略方法1.物理传输2.封装成帧3.错误处理4.接口实现5.系统性质网络层策略方法1.寻址2.路由3.层级结构4.错误管理5.网络地址转换端到端层策略方法1.传输协议2.防止丢包3.消除重复包4.发现差错5.流量控制6.认证与机密性第11章 作为总体的网络系统总结
+61
+计算机系统工程：10.网络分层实现6262习题-IBM的SNA协议族使用pacing流量控制机制。机制如下：发送者可发送一定数目的报文段，之后须暂停发送。接收者收到所有报文段后，发送pacing响应给发送者，发送者收到响应后可发送新的一组报文段。-假设将该方案用于卫星链路。地面站之间的时延是250毫秒。帧大小是1000比特，每次暂停前可发送4个报文段，卫星信道的数据率为1Mb/秒。
+62
+
+--- Page 32 ---
+2026/4/17
+32
+计算机系统工程：10.网络分层实现6363习题-时序图表示了第1个帧的发送
+‣问题-1：填写接下来的6个帧。假设：没有帧丢失，延迟是统一的，发送方和接收方没有内部延迟-2：卫星容量可用的最大比例是多少?-3：如果想把信道利用率提高到50%，但是不能增加帧的大小，需要在响应前发送多少报文段才能实现?
+63
+计算机系统工程：10.网络分层实现6464封装成帧：framing并行传输：paralleltransmission串行传输：serialtransmission压控振荡器：VCO锁相环：PLL相位编码：phaseencoding曼彻斯特编码：Manchestercode位错误率：BER（biterrorrate）位填充：bitstuffing纠错码：errorcorrectioncode重要术语中英文对照
+64
+
+--- Page 33 ---
+2026/4/17
+33
+计算机系统工程：10.网络分层实现6565单工链路：simplexlink双工链路：duplexlink半双工链路：half-duplexlink全双工链路：full-duplexlink广播：broadcast(链路)最大传输单元：MTU端口：portUDP协议：UserdatagramprotocolTCP协议：TransmissioncontrolprotocolRTP协议：Real-timetransportprotocol重要术语中英文对照
+65
+计算机系统工程：10.网络分层实现6666协议：protocol应用协议：applicationprotocol表示协议：presentationprotocol传输协议：transportationprotocol链路层：linklayer帧：frame网络层：networklayer包/分组：packet端到端层：end-to-endlayer报文段：segment消息：message流：stream重要术语中英文对照
+66
+
+--- Page 34 ---
+2026/4/17
+34
+计算机系统工程：10.网络分层实现6767重要术语中英文对照流量控制：flowcontrol往返时延：RTT指数移动加权平均：exponentiallyweightedmovingaverage否定应答：negativeacknowledgment数据完整性：dataintegrity衰减因子：decayfactor归一化：normalize可靠交付协议：reliabledeliveryprotocol签名与验证：sign&verify加密与解密：encrypt&decrypt
+67
+计算机系统工程：10.网络分层实现6868lClaudeE.Shannon.Amathematicaltheoryofcommunication.BellSystemTechnicalJournal27(1948),379–423&623–656.lClarkD.ThedesignphilosophyoftheDARPAInternetprotocols[C]//SymposiumproceedingsonCommunicationsarchitecturesandprotocols.1988:106-114.lDavidD.ClarkandDavidL.Tennenhouse.Architecturalconsiderationsforanewgenerationofprotocols.ACMSIGCOMM’91Conference:CommunicationsArchitecturesandProtocols,inComputerCommunicationReview20,4(September1990),200–208.lVintonG.CerfandPeterT.Kirstein.Issuesinpacket-networkinterconnec-tion.ProceedingsoftheIEEE66,11(November1978),1386–1408.68本章相关的参考文献
+68
+
+--- Page 35 ---
+2026/4/17
+35
+第10章 结束
+69

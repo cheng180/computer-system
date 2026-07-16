@@ -1,0 +1,303 @@
+--- Page 1 ---
+2026/4/17
+1计算机系统工程：4.模块化 4. 模块化
+11
+计算机系统工程：4.模块化 22本章主要参考文献lAndrewD.BirrellandBruceJayNelson.Implementingremoteproce-durecalls.ACMTransactionsonComputerSystems2,1(February1984),39–59.lAndrewBirrell,GregNelson,SusanOwicki,andEdwardWobber.Networkobjects.ProceedingsoftheFourteenthACMSymposiumonOperatingSystemsPrinciples,inOperatingSystemsReview27,5(December1993),217–230.lDanielSwinehart,GeneMcDaniel,andDavid[R.]Boggs.WFS:Asimplesharedfilesystemforadistributedenvironment.ProceedingsoftheSeventhACMSymposiumonOperatingSystemsPrinciples,inOperatingSystemsReview13,5(December1979),9–17.lRobertScheiflerandJamesGettys.TheXWindowSystem.ACMTrans-actionsonGraphics5,2(April1986),79–109.lPaulV.MockapetrisandKevinJ.Dunlap.DevelopmentoftheDomainNameSystem.ProceedingsoftheSIGCOMM1988Symposium,123–133.2
+2
+
+--- Page 2 ---
+2026/4/17
+2
+计算机系统工程：4.模块化 33模块化的重要性模块化抽象分层层级命名C/S虚拟化OS内核网络容错原子性安全强制模块化的两种实现方式更好地建立实例用于
+提供交互和替代机制用于实例提高可靠性隔离和控制更健壮，获得一致性3
+计算机系统工程：4.模块化 44回顾：我们用过的模块化l什么是模块化？l什么是功能模块化？-功能模块化一定伴随着______。4············ 4.模块化if-else会带来模块化吗？goto与模块化的关系？模块化一定伴随抽象？函数与抽象
+4
+
+--- Page 3 ---
+2026/4/17
+3
+计算机系统工程：4.模块化 55回顾：我们用过的模块化l源代码是如何进行模块化的？
+-以上称为：“软模块化”-还将介绍：“强制模块化”5············ 4.模块化形成了哪些模块？谁来强制执行？能否影响别的模块？代码块、函数、数组、结构体、类、namespace、文件编译器（如gcc）、虚拟机（如jvm）通过溢出等方式可以访问其他模块模块崩溃、挂起等，也可以影响其他模块5
+计算机系统工程：4.模块化 66
+4.模块化
+强制模块化
+6
+
+--- Page 4 ---
+2026/4/17
+4计算机系统工程：4.模块化 4.1 软模块化
+77
+计算机系统工程：4.模块化 88软模块化l软模块化的例子（C语言 例1）《高级语言程序设计》
+8#include<stdio.h>#definecount5intmain(intargc, char**argv){  HelloCSE(count);  A();  B();}voidHelloCSE(intc){  intj =1;  for(j=1;j<c;j++){    printf("Hello CSE Members!");  }}8
+
+--- Page 5 ---
+2026/4/17
+5
+计算机系统工程：4.模块化 99软模块化l软模块化的例子（C语言 例2）
+9#include<stdio.h>#definecount5intmain(intargc, char**argv){  HelloCSE(count);  void * p = A();  if(p) ...}voidHelloCSE(intc){  intj =1;  for(j=1;j<c;j++){    printf("Hello CSE Members!");  }}9
+计算机系统工程：4.模块化 1010软模块化l软模块化的例子（C语言 例3）
+10#include<stdio.h>#definecount5intmain(intargc, char**argv){int right = CheckPassword(argv[1]);  if(right) ... else ...}intCheckPassword(char*pwd){  int * rpwd = GetRightP();  int flag = CompareP(pwd, rpwd);  Clear(rpwd);  return flag;}10
+
+--- Page 6 ---
+2026/4/17
+6
+计算机系统工程：4.模块化 1111软模块化l软模块化的例子（C++语言）《面向对象的程序设计》
+11#include<iostream>usingnamespacestd;intmain(){  CLS c =newCLS();}classCLS{  public inta;  protected intA(char*p){    char*q =p;    return0;  }}11
+计算机系统工程：4.模块化 1212软模块化的3个问题问题1：结构化编程仅在源码有效，而非执行时问题2：栈的问题问题3：寄存器、内存的问题全生命周期？控制有效性？有残留共享？12
+
+--- Page 7 ---
+2026/4/17
+7
+计算机系统工程：4.模块化 1313问题1：编译问题l结构化编程仅体现在源码中，执行的模块隔离依赖于编译器-回顾（《计算机系统基础》）-编译后的程序，各模块都可以访问任意内存l只有编译器正确，内存访问才能遵守模块化.1313
+计算机系统工程：4.模块化 1414问题2：栈l栈用来支持调用，保持模块之间的状态独立性l栈必须遵守"法则"和"约定"方能保持模块的隔离-栈法则：过程调用的前后栈应保持原样-栈约定：保存、分配、移除在调用-被调者之间的分工l不遵守栈法则和约定就会破坏隔离1414
+
+--- Page 8 ---
+2026/4/17
+8
+计算机系统工程：4.模块化 1515问题3：寄存器、内存l以下代码有什么问题？1char*p;2p=0x0000BE10H;3*p=’\020’;-当p被赋值为进程空间任意可写内存地址时，都可以写入数据l汇编指令对（共用的）内存和寄存器的访问可突破模块化
+1515
+计算机系统工程：4.模块化 1616问题产生的3个后果l对于软模块化，由于编译、栈、内存、寄存器的原因，导致：1.错误传播不可避免2.可造成控制流破坏3.导致调用者挂起或退出结论：软模块化是不可靠的模块化！1616
+
+--- Page 9 ---
+2026/4/17
+9
+计算机系统工程：4.模块化 1717实例分析（略）l函数计时器
+17#defineSECONDS0doubleGET_TIME(intunits) {  clock_ttime =clock();  doubleconvertedTime=0.0;  switch(units) {  caseSECONDS:    convertedTime=      ((double)time) /      CLOCKS_PER_SEC;    break;   // 可以添加其他单位的转换  }  returnconvertedTime;}doubleMEASURE(void(*func)()) {  doublestart, end;  start =GET_TIME(SECONDS);  func();// 调用函数  end =GET_TIME(SECONDS);  returnend -start;}get_time：返回units单位的时间measure：检验一个函数的运行时间，调用get_time
+17
+计算机系统工程：4.模块化 1818实例分析l下面将其编译为RISC汇编代码后进行分析。附：RISC参考语法-load、store：将内存变量载入寄存器，或相反-r0、r1、r2：通用寄存器-sp：栈顶指针-pc：程序计数器-movsp,r0：将sp指向的内存单元复制到r0-storer0,sp：将r0的内容存储到sp指向的内存单元-add4,sp：sp+41818
+
+--- Page 10 ---
+2026/4/17
+10
+保存传参
+取返回值调用与返回
+1919
+计算机系统工程：4.模块化 2020软模块化 → ？l错误传播的机会① 编程错误，导致栈上发生溢出，破坏调用者的栈帧    编程错误，导致访问错误的内存地址② 编译错误，导致参数、返回值、返回地址未按调用约定    编译错误，未按约定保护寄存器③ callee异常或挂起 =命运共享(Fatesharing)④ 对全局变量访问不按约定，破坏数据l思考与讨论：-上述破坏发生的细节？（哪些常见？）- - 2020
+
+--- Page 11 ---
+2026/4/17
+11
+计算机系统工程：4.模块化 2121软模块化 → ？l错误传播的机会① 编程错误，导致栈上发生溢出，破坏调用者的栈帧    编程错误，导致访问错误的内存地址② 编译错误，导致参数、返回值、返回地址未按调用约定    编译错误，未按约定保护寄存器③ callee异常或挂起 =命运共享(Fatesharing)④ 对全局变量访问不按约定，破坏数据l思考与讨论：-上述破坏发生的细节？（哪些常见？）-哪些能通过正确的编译器、安全的编程语言解决？- 21可以不能部分为什么？
+21
+计算机系统工程：4.模块化 2222
+✍ 安全语言的讨论l安全语言的保护能力有限-内存访问受限和类型安全语言（Java等）‣可以：保护内存边界‣一定程度：减少共享数据的问题（OO）‣不能：防止异常、挂起（fate-sharing）2222
+
+--- Page 12 ---
+2026/4/17
+12
+计算机系统工程：4.模块化 23232024年2月，美国政府呼吁开发者停止使用C、C++
+聚焦最主要的系统构造模块：编程语言重视困难和复杂的研究问题：软件分析C、C++：缺乏内存安全Rust：内存安全23
+计算机系统工程：4.模块化 2424
+✍ 安全语言的讨论l不安全的语言仍然需要存在-C、C++在系统软件设计中难以替代‣重要的系统：内核、JVM、JS 引擎……‣其他历史遗留代码2424
+
+--- Page 13 ---
+2026/4/17
+13
+计算机系统工程：4.模块化 2525软模块化 → 强制模块化l错误传播的机会① 编程错误，导致栈上发生溢出，破坏调用者的栈帧    编程错误，导致访问错误的内存地址② 编译错误，导致参数、返回值、返回地址未按调用约定    编译错误，未按约定保护寄存器③ callee异常或挂起 =命运共享(Fatesharing)④ 对全局变量访问不按约定，破坏数据l思考与讨论：-上述破坏发生的细节？（哪些常见？）-哪些能通过正确的编译器、安全的编程语言解决？-哪些能通过强制模块化解决？25可以不能部分全部
+25计算机系统工程：4.模块化 4.2 C/S架构—强制模块化架构
+2626
+
+--- Page 14 ---
+2026/4/17
+14
+计算机系统工程：4.模块化 2727强制模块化l模块化方法：模块置于不同硬件设备
+27
+计算机1计算机2
+27
+计算机系统工程：4.模块化 2828
+如何交互？l模块化方法：模块置于不同硬件设备
+28
+服 务   
+计算机2•交互：-采用客户端 - 服务（Client -Service）的方式进行-请求/调用者为客户端，被调用者为服务-交互唯一方式是消息：请求（Request）和应答（Response）计算机1客户端 请求  应答   
+28
+
+--- Page 15 ---
+2026/4/17
+15
+计算机系统工程：4.模块化 2929收益l模块化方法：模块置于不同硬件设备
+29
+计算机1计算机2•收益：1.减少设计复杂度2.限制故障传播3.安全隔离服 务   客户端 请求  应答   C/S是构建模块化系统、容错系统、安全系统的基本起点!
+29
+计算机系统工程：4.模块化 3030表示方式：消息时序图（message timing diagram）
+30客户服务器1.将参数放入消息中1.等待请求消息请求响应2.从请求中获取参数3.计算2.等待响应4.将结果放在响应消息中3.从响应中取出结果检查结果时间用来表示模块间的交互过程能够体现：时间序列、模块、消息、消息内容还可表示：消息的乱序、丢失和延迟30
+
+--- Page 16 ---
+2026/4/17
+16
+计算机系统工程：4.模块化 3131代码实例l函数计时器
+31
+[分析] 与软模块化相比，代码有何变化？1. 调用变成消息传递2. 参数/结果变量转换为规范表示机器差异 （为什么？）
+31
+计算机系统工程：4.模块化 3232大小端之争Big-endian or Little-endian？
+32
+32
+
+--- Page 17 ---
+2026/4/17
+17
+计算机系统工程：4.模块化 3333※大小端定义低地址低位
+高位小端！x86、ARM等大端！少见，Motorola等33
+计算机系统工程：4.模块化 3434更多的收益l状态分离、消息交互导致的模块解耦1.如果遇到故障或超时，可替换服务2.对于接口可以进行更彻底地观察3434
+
+--- Page 18 ---
+2026/4/17
+18
+极简原理[sweeping simplification]模块化是极简原理的实现方式之一。
+35原理
+35
+计算机系统工程：4.模块化 3636课堂测验1.阐述命名、抽象二者与模块化之间的关系。-（按重要性写3点）2.软模块化的问题主要是什么？3.用我们常用的方法来分析，强制模块化的问题可能是什么？简略表达，独立思考，使用自己的语言表达36
+
+--- Page 19 ---
+2026/4/17
+19
+计算机系统工程：4.模块化 3737强制模块化不是灵丹妙药1.解决了可靠性，但不能解决正确性-错误计算仍是命运共享2.带来新的问题：语义错误、误用-注入、溢出等3737
+计算机系统工程：4.模块化 3838权衡：开销与收益l开销？l收益？
+38#Trade-off#硬件开销、通信开销、性能开销降低复杂度、提高可靠性、灵活性收益、安全收益
+32客户服务器将参数放入消息中1.等待请求消息请求响应2.从请求中获取参数3.计算等待响应4.将结果放在响应消息中从响应中取出结果检查结果时间
+38
+
+--- Page 20 ---
+2026/4/17
+20
+计算机系统工程：4.模块化 3939进一步讨论：开销与收益l消息的回复（response/reply）是必须的开销吗？-是否能通过其他方式获得确认？-是否性能很重要？
+39#Trade-off#
+1.工程中没有唯一正确的答案。          2.工程师需要不断地进行权衡，再做出技术决策。存在观测器？图形输出系统？（X Window系统）结论：是否回复，要根据可靠性与性能之间权衡来决定！思考：根据以上讨论，如果两个主机之间传递数据，你会设计那两类主要的消息交互的策略呢？启发
+39
+计算机系统工程：4.模块化 4040典型案例：httpl无状态、无连接、无回复l不可靠的协议，成为应用最广泛的协议l[想一想]牺牲了什么？收获了什么？
+4040
+
+--- Page 21 ---
+2026/4/17
+21
+计算机系统工程：4.模块化 4141系统名人堂：Sir Tim Berners-Leel2016年图灵奖得主l发明了：URI&URL,http,html,httpd,WorldWideWeb
+60s70s80s90s00s10s20s123456789a
+41计算机系统工程：4.模块化 4.3 C/S通信—模块间通信
+4242
+
+--- Page 22 ---
+2026/4/17
+22
+计算机系统工程：4.模块化 4343主要内容1.程序化的C/S通信：RPC-RPC与本地调用语义的不同-其他差异‣“noresponse”的处理策略2.C/S带来的设计机会：中介通信
+4343
+计算机系统工程：4.模块化 4444C/S怎么交互？过程：数据打包 → 请求消息 → 接收应答消息 → 解包① 朴素的编码实现-编码繁琐，容易出错1 procedureMEASURE (func)2   SEND MESSAGE(NameForTimeService, {"Get time", CONVERT2EXTERNAL(SECONDS)})3 response= RECEIVE_MESSAGE(NameForClient)4 start= CONVERT2INTERNAL(response)5 func()// 调⽤函数6 SEND MESSAGE (NameForTimeService, {"Get time", CONVERT2EXTERNAL(SECONDS)})7 response= RECEIVE MESSAGE(NameForClient)8 end= CONVERT2INTERNAL ( response)9 returnend -start44
+
+--- Page 23 ---
+2026/4/17
+23
+计算机系统工程：4.模块化 4545C/S怎么交互：RPC过程：数据打包 → 请求消息 → 接收应答消息 → 解包② stub（桩代码）实现：模块化封装数据打包和消息交互-程序化的远程过程调用：RPC（Remote Procedure Call）
+45桩代码客户端程序1 procedure MEASURE (func)2 start= GET_TIME (SECONDS)3 func()// 调⽤函数4 end= GET TIME (SECONDS)5 returnend-start6 procedureGET_TIME (unit) //客户端 GET_TIME 函数的桩代码7SEND_MESSAGE(NameForTimeService,{"Get time",unit}8 response= RECEIVE_MESSAGE(NameForClient)9 returnCONVERT2INTERNAL(response)45
+计算机系统工程：4.模块化 46461）程序化的C/S通信：RPClRPC的目标：-在C/S远程通信上模拟本地过程调用lRPC的挑战：-与本地调用差异很大， 导致：同样接口，但语义差异不可避免。‣设计者必须解决语义差异‣使用者必须重视语义差异46
+程序员46
+
+--- Page 24 ---
+2026/4/17
+24
+计算机系统工程：4.模块化 4747在RPC的异常处理中处理语义差异
+47异常处理处理RPC与本地调用语义的差异客户端程序1procedure MEASURE (func)2 try3 start = GET_TIME (SECONDS)4 catch (signal servicefailed)5 return servicefailed6 func ()//调⽤函数7 try8 end = GET_TIME (SECONDS)9 catch (signalservicefailed)10 returnservicefailed11 returnend = start47
+计算机系统工程：4.模块化 4848分析：RPC与本地调用语义的差异1.限制故障传播，导致看不到远程服务的错误2.使用通信交互，导致引入消息传输的错误（丢包、超时等）3.使用通信交互，导致产生时延4848
+
+--- Page 25 ---
+2026/4/17
+25
+计算机系统工程：4.模块化 4949处理：RPC相关的错误1.如何捕获远程错误？-使用计时器捕获错误2.如何区分/处理远程错误？（ "noresponse" ）-提醒：无法分清网络/程序错误！-统一采取3种处理方式！3.如何用性能工程减少时延？-缓存、流水线等，减少或隐藏时延（第12章介绍）-性能工程会带来更多的问题！4949
+计算机系统工程：4.模块化 5050“no response”的3种处理策略1.At-least-once-反复操作直至收到回应（通常设上限）-适用：幂等（idempotent，side-effect-free）的操作2.At-most-once-实现上有挑战（第7章专题讨论，借鉴文献Birrell&Nelson）-适用：非幂等（存在side-effect）的操作3.Exactly-once：理想情况-通过较为复杂的消息交互和状态存储来实现-一般方法：带外消息询问‣涉及一致性和容错（课程第四部分）50提示：程序员须了解自己所用的RPC的准确语义！（习题）50
+
+--- Page 26 ---
+2026/4/17
+26
+计算机系统工程：4.模块化 5151更多差异l编程语言的指针（引用）特性不能用-能否发明"远程引用"？可以，但是：-如何解决依赖问题？‣[读一读] 文献 Birrell & Nelson & Owicki给出了聪明的设计
+51办法总比问题多，办法又总能引出新的问题。到底是办法还是问题多？何处是尽头？这就是工程师的日常。
+51
+计算机系统工程：4.模块化 52522）C/S交互带来的设计机会l模块解耦，使得交互可以非实时-当信道变成缓冲区存储，产生新部件——中介系统l中介系统（缓冲通信）-在通信双方之间，存储和转发通信内容l[想一想]send和receive的语义是不是又不同了？52CS中介系统
+52
+
+--- Page 27 ---
+2026/4/17
+27
+计算机系统工程：4.模块化 53533个设计机会1.新功能：push 和 pull-例：用客户端软件收发Email2.关系上的灵活性：[decouple modules with indirection]-例：[间接]发邮件给president@ouc.edu.cn，[一对多]朋友圈3.时间上的灵活性：消息复制时机的灵活性-例：IMAP/web 收邮件l更多的机会：发布/订阅服务，权限，撤回，等等……5353计算机系统工程：4.模块化 4.4 应用场景与案例
+5454
+
+--- Page 28 ---
+2026/4/17
+28
+计算机系统工程：4.模块化 5555模块化应用场景l隔离大的模块-数据库系统、网站……l隔离小的模块-微服务（Microservices）l[想一想]大模块和小模块隔离的设计目的侧重点分别是什么？-提示：哪个的目标是安全和隔离？哪个是快速灵活的开发部署？
+5555
+计算机系统工程：4.模块化 5656应用场景1：微服务l与一般架构相比，微服务架构的特点：-关联松耦合-服务细粒度-协议轻量级l收益-生存期的相互独立-减少依赖和复杂度-开发速度快、规模大、可用现成服务56
+56
+
+--- Page 29 ---
+2026/4/17
+29
+计算机系统工程：4.模块化 5757阿里微服务架构（大图见讲义）
+57
+57
+计算机系统工程：4.模块化 5858应用场景2：可信中介l服务器作为可信中介，服务多个客户机，承担各类功能l功能1：隔离、共享多个客户的资源-例：Email服务器、文件服务器l功能2：简化客户端（瘦客户端计算：thin-client computing）-节约资源、易于管理、信息保护l云计算（cloud computing）的诞生5858
+
+--- Page 30 ---
+2026/4/17
+30
+计算机系统工程：4.模块化 5959应用案例：NFSl1980年代主机间共享的需求增加-NFS含义 = 网络文件系统（NetworkFileSystem）l基本设计思路：-挂载远程文件系统到本地系统l1980年代，Sun公司推出V2版本- V390s；V42000s-UNIX命令：mount-ttypedevicedirl无盘系统的萌芽5959
+计算机系统工程：4.模块化 6060设计目标与成果l设计目标1.语义：与本地UNIX文件系统的接口具相同语义2.易部署：服务端实现兼容UNIX3.兼容性：客户端实现不依赖UNIX4.性能：可接受的性能l设计过程-出现了冲突（tension）：只能部分达成以上目标-进行了取舍（trade-off）：简化设计、牺牲了部分文件系统语义6060
+
+--- Page 31 ---
+2026/4/17
+31
+计算机系统工程：4.模块化 6161设计问题1.远程目录和文件的挂载l客户端用文件句柄挂载远程文件：-步骤1：将路径发给服务主机，请求文件句柄（32位整数）-步骤2：用文件句柄记录挂载点信息：‣类型：远程文件系统‣关联：“服务主机:路径” ~ 文件句柄‣以后可以随时访问……
+6161
+计算机系统工程：4.模块化 6262文件句柄设计l服务器用结构体来定位文件-思考1：为什么用inode number而不是 路径（path）？‣不受改名（rename）等操作的影响-（是否符合设计目标“…等同于本地文件系统语义”？）-思考2：版本号（generation number）有何必要？‣inode被重用时版本+1。收到请求时，如版本号不匹配，会返回错误提示-（是否符合设计目标“…等同于本地文件系统语义”？）62file system identifierinode numbergeneration number 
+62
+
+--- Page 32 ---
+2026/4/17
+32
+计算机系统工程：4.模块化 6363设计问题2：持久性困难：UNIX 不支持存储结构体中的两个属性，不具持久性lNFS服务器修改了UNIX文件系统：-在超级块中记录了文件系统标识符（file system identifier）-在inode中记录了版本号（generation number）l实现了持久性：NFS服务器可在故障重启后保持原有状态6363
+计算机系统工程：4.模块化 6464设计问题3：实现哪些RPC接口？
+64
+与本地文件系统基本相同！但是注意：没有close！（在设计问题4中讨论）64
+
+--- Page 33 ---
+2026/4/17
+33
+计算机系统工程：4.模块化 6565接口与本地接口语法相同l示例1 fd = open ("f", readonly)2 read (fd, buf, n)3 close (fd) 
+65
+65
+计算机系统工程：4.模块化 6666设计问题4：是否保存状态l权衡：状态的收益和状态的代价l选择：无状态设计（stateless）-没有close原语l机制：如何来维持状态？-每个RPC包含足够的信息-客户端维护文件游标（filecursor）l优点：实现简单，错误恢复简单6666
+
+--- Page 34 ---
+2026/4/17
+34
+计算机系统工程：4.模块化 6767vnode的诞生l为支持NFS，Sun修改了UNIX文件系统的数据结构，增加vnode-技术文献：“Vnodes:AnArchitectureforMultipleFileSystemTypesinSunUNIX”byS.KleimaninUSENIXSummer1986.-收益：文件系统可支持多个不同文件系统l被纳入UNIX内核
+6767
+计算机系统工程：4.模块化 6868NFS的UNIX实现
+68
+68
+
+--- Page 35 ---
+2026/4/17
+35
+计算机系统工程：4.模块化 6969vnode的问题l客户端会用vnode层缓存文件及属性，减少访问延迟l问题：1.副本写读连贯性（read/writecoherence）如何保证？2.解决了写读连贯性，带来并发问题如何解决？3.带来性能瓶颈如何解决？4.能否异步写？5.能否抵抗嗅探、篡改？l问题的主要来源是对策。l工程师的工作没有尽头，一直在观察、思考、学习、解决问题！6969
+计算机系统工程：4.模块化 7070总结lC/S：系统最基本的模块化设计l后续内容-强制模块化：C/S硬件成本高，用虚拟化将1个计算机变成多个虚拟计算机，实现虚拟C/S（6-8章）-性能：模块化后的性能问题变复杂（12章）-通信：消息的可靠传递‣以及构建多对多通信的网络系统（9-11章)-容错：模块化给容错提供了挑战和机会（13章）-原子性与隔离：C/S多对多，引出并发问题（14章）-分布式：多对多，提供了分布式计算的设计机会，算法（15章）-安全：模块之间访问的权限怎么控制（16章)7070
+
+--- Page 36 ---
+2026/4/17
+36
+计算机系统工程：4.模块化 7171l消息时序图：messagetimingdiagraml大小端：Big-endianorLittle-endianl无状态：statelessl桩代码：stubl远程过程调用：RPC（remoteprocedurecall）l3种RPC语义：-At-least-onceRPC-At-most-onceRPC-Exactly-onceRPC71重要术语中英文对照
+71
+计算机系统工程：4.模块化 7272本章主要参考文献lAndrewD.BirrellandBruceJayNelson.Implementingremoteproce-durecalls.ACMTransactionsonComputerSystems2,1(February1984),39–59.lAndrewBirrell,GregNelson,SusanOwicki,andEdwardWobber.Networkobjects.ProceedingsoftheFourteenthACMSymposiumonOperatingSystemsPrinciples,inOperatingSystemsReview27,5(December1993),217–230.lDanielSwinehart,GeneMcDaniel,andDavid[R.]Boggs.WFS:Asimplesharedfilesystemforadistributedenvironment.ProceedingsoftheSeventhACMSymposiumonOperatingSystemsPrinciples,inOperatingSystemsReview13,5(December1979),9–17.lRobertScheiflerandJamesGettys.TheXWindowSystem.ACMTrans-actionsonGraphics5,2(April1986),79–109.lPaulV.MockapetrisandKevinJ.Dunlap.DevelopmentoftheDomainNameSystem.ProceedingsoftheSIGCOMM1988Symposium,123–133.72
+72
+
+--- Page 37 ---
+2026/4/17
+37
+第4章  结束
+73
+计算机系统工程：4.模块化 7474
+典型案例：XWindow 系统l基于C/S架构的窗口系统@*nix-消除（client）硬件依赖性-解耦显示器所在设备l设计原则-server不完全信任client-响应多个client-无需reply74
+C/S可以有哪些搭配？············ 4.模块化 ············ (2) C/S架构
+74
+
+--- Page 38 ---
+2026/4/17
+38
+计算机系统工程：4.模块化 7575NFS无状态带来的问题l问题1：对于非幂等的（idempotent）操作，重复操作会出错-改进：操作中包含操作编号，可区别是新操作还是重复操作。-代价：服务器维护状态。‣权衡：硬状态（磁盘）还是软状态（内存）？-时间代价、正确性代价……‣决策：软状态（伴随问题）l选择了包含一定错误、但容易处理的方式。这就是取舍l问题2[想一想]：是否可维护文件引用数，是否等待CLOSE……75如果未来磁盘访问加快，决策是否不变？
+75

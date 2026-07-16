@@ -1,0 +1,409 @@
+--- Page 1 ---
+计算机系统工程：14.原子性与隔离14. 原子性与隔离
+1
+
+--- Page 2 ---
+计算机系统工程：14.原子性与隔离22lGrayJ,McJonesP,BlasgenM,etal.TherecoverymanageroftheSystemRdatabasemanager[J].ACMComputingSurveys(CSUR),1981,13(2):223-242.lC.Mohanetal.ARIES:Atransactionrecoverymethodsupportingfine-granularitylockingandpartialrollbacksusingwrite-aheadlogging.ACMTransactionsonDatabaseSystems17,1(1992),94–162.lLometD.B. Process structuring, synchronization, and recovery using atomic actions. ProceedingsofanACMConferenceonLanguageDesignforReliableSoftware(March1977),128–137.PublishedasACMSIGPLANNotices12,3(March1977);OperatingSystemsReview11,2(April1977);andSoftwareEngineeringNotes2,2(March1977).2本章相关的参考文献
+
+
+--- Page 3 ---
+14.3 两段锁方法14.1 影子副本方法14.原子性与隔离问题的成因与思路1.并发2.故障用副本保障原子性
+14.2 日志方法基本日志方法
+总结性能问题引入：从可靠性到一致性另一种原子性：隔离总结 · 事务 · 实例1.一次性写入    3.rename2.临时文件1.事务              3.实践2.数据库事务    4.寄存器重命名复杂性问题改进读操作改进写操作目标与引入可串行化与冲突两段锁算法1.单元存储2.回滚1.缓存2.更新隔离问题1.隔离2.思路1. 可串行化        3.调度2. 冲突可串行化1. 2PL2. 性能
+
+--- Page 4 ---
+计算机系统工程：14.原子性与隔离4多选题1分交叠可以减少每个请求的时延正确错误正确错误ABCD
+提交只要资源的利用率不是100%，那么队列的长度就存在上限。正确E错误F交叠可以减少批量请求的时延
+
+
+--- Page 5 ---
+计算机系统工程：14.原子性与隔离5填空题2分为了提高飞机的可靠性，设计师决定使用3个引擎的设计方案。但由于引擎的重量很大，使得3引擎飞机必须有2个引擎同时工作方可正常飞行。       假设单个引擎的MTTF=6000小时。3个引擎的故障是相互独立的。       请慎重考虑后回答以下问题：       1.两个飞机的平均无故障运行时间MTTF，时间较短的是 [填空1]引擎飞机。       2.如果你要出行，会选择 [填空2]引擎飞机。       两个空请填写：单 或 3 。作答
+
+
+--- Page 6 ---
+计算机系统工程：14.原子性与隔离66从可靠性到一致性计算机系统工程的重要目标：-用不可靠的组件构建可靠、高效、正确的系统，即：-在高可用性的前提下：‣服务更多用户，存储更大数据量，提供更快速度可靠性工程-识别错误、检测错误、处理错误，防止失效发生-逐步构造通用的抽象模块，逐层构造可靠性6第12章 性能并发、流水线 …第13章 可靠性检错、纠错、冗余 …模块间行为是否有正确性的约束？第14章 原子性与隔离影子副本、日志、两段锁 …第3章 命名第4章 模块化第5章 虚拟化一致性目标性能工程
+
+--- Page 7 ---
+计算机系统工程：14.原子性与隔离77从可靠性到一致性：实例问题：RAID能够保证存储过程可靠。但如果RAID上层的存储系统出现问题呢？-例：‣转账 A：0→1  && B：1→0-操作只完成一半‣并发 A = A+1；A = A+2; -语句2读到了旧值、覆盖了新值为了保证一致性，提出了原子性和隔离：-保证存储系统多个连续操作的结果一致性。7
+A用户B用户转账读A读A写A+2写A+1
+
+--- Page 8 ---
+计算机系统工程：14.原子性与隔离88两种应对思路原子性：All-or-Nothing 属性-屏蔽错误隔离：Before-or-After 属性-协调并发活动在第5章、第13章已有涉及具体事例本章系统性地讨论原子性、隔离两种属性
+
+--- Page 9 ---
+计算机系统工程：14.原子性与隔离
+原子性与隔离：3种方案
+
+--- Page 10 ---
+计算机系统工程：14.原子性与隔离14.1 影子副本方法（shadow copy）
+10
+
+--- Page 11 ---
+计算机系统工程：14.原子性与隔离1111问题分析1.并发问题引发隔离问题2.故障问题引发原子性问题
+11
+
+--- Page 12 ---
+计算机系统工程：14.原子性与隔离并发与隔离•a转账给b（任务1），同时b转账给c（任务2）
+121 transfer (bank, account_a, account_b, amount):2 bank[account_a] = bank[account_a] -amount3 bank[account_b] = bank[account_b] +amount1 transfer (bank, account_b, account_c, amount):2     bank[account_b] = bank[account_b] -amount3 bank[account_c] = bank[account_c] +amount1tmp1 = bank[account_a] -amount2    bank[account_a] =tmp13tmp1 = bank[account_b] +amount4    bank[account_b] =tmp11tmp2 = bank[account_b] -amount2    bank[account_b] =tmp23tmp2 = bank[account_c] +amount4    bank[account_c] =tmp2CPU时间12引发问题：  账户b入账操作被覆盖，导致总计被扣款amount                   账户a扣款、c入账，均正常                                                                                     系统的不变量被破坏，进入错误状态！故障失效！
+
+--- Page 13 ---
+计算机系统工程：14.原子性与隔离故障与原子性•a转账给b
+13transfer (bank, account_a, account_b, amount):bank[account_a] = bank[account_a] -amountbank[account_b] = bank[account_b] +amount崩溃！引发问题：  账户a扣除了amount元钱                   账户b却没有增加系统的不变量被破坏，进入错误状态！故障失效！Non-V
+
+--- Page 14 ---
+计算机系统工程：14.原子性与隔离原子性问题的思路•a转账给b
+14transfer (bank, account_a, account_b, amount):bank[account_a] = bank[account_a] -amountbank[account_b] = bank[account_b] +amount崩溃！引发问题：  账户a扣除了amount元钱                   账户b却没有增加系统的不变量被破坏，进入错误状态！解决方案：  如果系统使两个操作或全做或全不做，那么这个组件就可防止此错误。                   如何修改transfer的代码？
+
+--- Page 15 ---
+计算机系统工程：14.原子性与隔离代码改进1：一次性写入
+15transfer (bank, account_a, account_b, amount):bank=read_account(bankfile)bank[account_a] = bank[account_a] -amountbank[account_b] = bank[account_b] +amountwrite_account(bankfile,bank)崩溃！思路：  将结果写入一个文件。如果中途崩溃，两个数值都不会改变。两个数值都没有改变状态正确！新问题：写入bankfile文件时候如果崩溃，bankfile将处于不确定的状态！V
+
+--- Page 16 ---
+计算机系统工程：14.原子性与隔离代码改进2：使用临时文件
+16transfer (bank, account_a, account_b, amount):bank=read_account(bankfile)bank[account_a] = bank[account_a] -amountbank[account_b] = bank[account_b] +amountwrite_account(bankfile,bank)write_account(tmp_file,bank)rename(tmp_file,bankfile)思路： 将结果写入一个文件。如果中途崩溃，两个数值都不会改变。新问题：写入bankfile文件时候如果崩溃，bankfile将处于不确定的状态！新思路：写文件变成“写临时文件”+“改名”操作，改名操作保证原子性即可。崩溃！没有影响！又有新问题：改名操作的原子性问题！•现在问题已经归约到：-如何让文件改名操作具备原子性？-这一问题比最初的问题简单的多！-（这是bootstrap方法的又一次应用）-接下来我们来解决这一问题
+
+--- Page 17 ---
+计算机系统工程：14.原子性与隔离回顾rename•第3章“命名”部分讲过的UNIX文件结构-回顾：文件名存在哪里？-改名操作：‣directory  entries-filename   "bank_file”   →   inode1-filename   "tmp_file”    →   inode2  
+17目录中！  指向inode ！
+data blocks: [..]refcount:1data blocks: [..]refcount:1rename( tmp_file, bank_file)      //将bank_file的dirent域指向inode2    //删除tmp_file的dirent域    //inode1的refcount置为0rename( tmp_file, bank_file)      tmp_inode = lookup(tmp_file)    bank_inode = lookup(bank_file)    bank_file.dirent = tmp_inode    remove tmp_file.dirent    decref( bank_inode)如果崩溃发生在此行及之前：相当于改名没有发生。崩溃！如果崩溃发生在此行及之后：改名已完成，refcount有错。崩溃！崩溃？如果崩溃恰好发生在此行：回顾第13章“可靠性”中的内容：单一扇区的修改可以做到原子性！OK！使用“可靠性”中的恢复机制！
+
+--- Page 18 ---
+计算机系统工程：14.原子性与隔离恢复机制：存储垃圾回收
+18recover(disk):    for inode in disk.inodes:        inode.refcount = find_all_refs(dis.root_dir,inode)    if exists(tmp_file)        unlink(tmp_file)通过恢复机制，当崩溃发生时，虽然状态存在错误，但可以清除这些错误！
+
+--- Page 19 ---
+计算机系统工程：14.原子性与隔离另一个问题：隔离
+19transfer (bank, account_a, account_b, amount):     bank = read_account(bankfile)bank[account_a] = bank[account_a] -amountbank[account_b] = bank[account_b] +amountwrite_account(tmp_file,bank)     rename(tmp_file,bankfile)如果有并发写操作……解决隔离问题的目标是：使两个并发操作串行，即使它们并发出现。
+
+--- Page 20 ---
+计算机系统工程：14.原子性与隔离2020锁与隔离用锁机制保护共享内存的隔离性-acquire / release （lock)
+20transfer (bank, account_a, account_b, amount):acquire(lock)     bank = read_account(bankfile)bank[account_a] = bank[account_a] -amountbank[account_b] = bank[account_b] +amount     write_account(tmp_file,bank)     rename(tmp_file,bankfile)release(lock)锁机制可以解决这个并发问题。但在此场景下会大大降低性能！锁的使用，需要在全局进行考虑，在适当的场景使用。
+
+--- Page 21 ---
+计算机系统工程：14.原子性与隔离2121总结能够保证两种原子性的抽象，称为：-事务处理（transaction processing）（通用概念）事务处理的抽象-更好地寻求多模块组合的可靠性方案总结与评价-原子性：已经有了一种效率不高的方案-隔离：已经有了一种不完善的方案21
+
+--- Page 22 ---
+计算机系统工程：14.原子性与隔离2222数据库事务1970年，在事务处理基础上，JimGray在数据库领域定义了一个可靠的事务系统的属性，缩写为ACID：Atomicity（原子性）Consistency（一致性）Isolation（隔离性）Durability（持续性）22
+Jim Gray（1998年图灵奖获得者）
+
+--- Page 23 ---
+ADI SHAMIRLEONARD ADLEMAN2002RONALD RIVESTFREDERICK BROOKS
+MARTIN HELLMAN9.网络设计思想10.网络分层设计2004 
+VINTON CERFROBERT KAHN1.系统与复杂性6.虚拟链路
+15.分布式系统2.构造抽象计算机系统3.命名4.模块化5.虚拟化
+16.计算机系统安全11.网络系统总体
+7.虚拟内存8.线程12.性能
+HERBERT SIMON1975BUTLER LAMPSON1992
+BARBARA LISKOV2008
+1999
+SIR TIM BERNERS-LEE2016
+WHITFIELD DIFFIE2015
+SHAFI GOLDWASSER2012
+SILVIO MICALI
+JIM GRAY1998
+CHARLES BACHMAN1973
+EDGAR CODD1981
+MICHAEL STONEBRAKER2014
+JOHN COCKE1987FERNANDO  CORBATO1990DENNIS RITCHIEKENNETH THOMPSON1983JOHN MCCARTHY1971MARVIN MINSKY1969
+LESLIE LAMPORT2013
+BOB METCALFE2022EDSGER DIJKSTRA197213.可靠性14.原子性与一致性
+1968RICHARD W. HAMMING 目前获得图灵奖的唯一华人学者：姚期智因其对计算理论的奠基性贡献获2000年图灵奖。包括：伪随机数生成、密码学和通信复杂性。中国学者何时能够获得图灵奖？任重道远。希望大家：       ① 多做一些有意义的基础领域的工作，耐得住寂寞。       ② 多做一些面向计算机本原的工作，敢于面对挑战。
+
+
+--- Page 24 ---
+计算机系统工程：14.原子性与隔离原子性与隔离的实例领域原子性隔离数据库管理更新1条以上记录多线程操作同一条记录硬件体系结构处理中断或异常寄存器重命名操作系统系统调用接口打印队列软件工程处理下层错误有界缓冲区的操作
+
+--- Page 25 ---
+计算机系统工程：14.原子性与隔离2525寄存器重命名流水线导致相邻指令可能并发寄存器重命名（隔离）示例：寄存器名：r1, r2, r3 寄存器单元：l1, l2, l3, l4, l5, l6, l7原始指令重命名后add r1, r2, r3add l4, l2, l3sub r3, r2, r1sub l5, l2, l4mul r1, r2, r3mul l6, l2, l5div r2, r1, r3div  l7, l6, l525r1r2r3l1l2l3l4l2l3l4l2l5l6l2l5l6l7l5为什么要重命名？交叠（pipeline）
+
+--- Page 26 ---
+计算机系统工程：14.原子性与隔离14.2 日志方法（logging）
+26
+
+--- Page 27 ---
+计算机系统工程：14.原子性与隔离影子副本的性能问题
+27transfer (bank, account_a, account_b, amount):bank=read_account(bankfile)bank[account_a] = bank[account_a] -amountbank[account_b] = bank[account_b] +amountwrite_account(tmp_file,bank)rename(tmp_file,bankfile)无论多小的修改，都需要复制整个bankfile，修改文件后，再改名文件！假设文件大小为1G，而修改的记录为1K？
+
+--- Page 28 ---
+计算机系统工程：14.原子性与隔离锁的复杂性问题
+28transfer (bank, account_a, account_b, amount):acquire(lock)     bank = read_account(bankfile)bank[account_a] = bank[account_a] -amountbank[account_b] = bank[account_b] +amount     write_account(tmp_file,bank)     rename(tmp_file,bankfile)release(lock)锁需要做全局的分析，了解每一处访问，并设置不同的锁！假设文件有1000种数据，每处访问是2-10种数据的组合？transferacquire(lock)   ……  //错误使用lockrelease(lock)transferacquire(lock)   ……  //死锁、活锁 // a、b锁分开？release(lock)
+
+--- Page 29 ---
+计算机系统工程：14.原子性与隔离2929日志方法目标：原子性收益：性能成本：复杂度
+29begin          //T1write( A, 100)write( B, 50)commit         //A=100, B=50begin          //T2write( A, read(A)-20)write( B, read(B)+20)commit         //A=80, B=70begin          //T3write( A, read(A)+30)崩溃！没有comit，需要确保A的值必须是80！而非110日志方法的思路：记录下这些操作，通过某种方式来确保这些操作组成完成的“事务”！
+
+--- Page 30 ---
+计算机系统工程：14.原子性与隔离日志方法
+30begin          //T1write( A, 100)write( B, 50)commit         //A=100, B=50begin          //T2write( A, read(A)-20)write( B, read(B)+20)commit         //A=80, B=70begin          //T3write( A, read(A)+30)TIDTypeVarOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110日志方法与影子副本不同只写入改变的值
+💡真的可以提供原子性吗？
+唯一
+
+--- Page 31 ---
+计算机系统工程：14.原子性与隔离日志方法：读取
+31begin          //T1write( A, 100)write( B, 50)commit         //A=100, B=50begin          //T2write( A, read(A)-20)write( B, read(B)+20)commit         //A=80, B=70begin          //T3write( A, read(A)+30)TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110# 从日志中获得A的值read( log, var):  commits = [ ]  # 向后扫描  for recordr in log[len(log)-1] .. log[0]:  # 处理commits  if r.type == COMMIT:  commits.add(r.tid)  # 找到var的最后一次提交的值  elif r.type == UPDATE and \     r.tid in commits and r.var == var:      return r.new_value  # 此处退出commits=[]commits=[T1]
+
+--- Page 32 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEA=80A=50T2COMMITT3UPDATEA=50A=80日志方法：事务内读取
+32begin          //T1write( A, 100)write( B, 50)commit         //A=100, B=50begin          //T2write( A, read(A)-20)write( A, read(A)-30)commit         //A=50, B=50begin          //T3write( A, read(A)+30)# 从日志中获得A的值read( log, var):  commits = [ ]  # 向后扫描  for recordr in log[len(log)-1] .. log[0]:  # 处理commits  if r.type == COMMIT:  commits.add(r.tid)  # 找到var的最后一次提交的值  elif r.type == UPDATE and \     r.tid in commits \    and r.var == var:      return r.new_value  # 此处退出
+
+--- Page 33 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEA=80A=50T2COMMITT3UPDATEA=50A=80日志方法：事务内读取
+33begin          //T1write( A, 100)write( B, 50)commit         //A=100, B=50begin          //T2write( A, read(A)-20)write( A, read(A)-30)commit         //A=50, B=50begin          //T3write( A, read(A)+30)# 从日志中获得A的值read( log, var):  commits = [ ]  # 向后扫描  for recordr in log[len(log)-1] .. log[0]:  # 处理commits  if r.type == COMMIT:  commits.add(r.tid)  # 找到var的最后一次提交的值  elif r.type == UPDATE and \    (r.tid in commitsorr.tid==current_tid)\     and r.var == var:      return r.new_value  # 此处退出
+
+--- Page 34 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110日志方法：崩溃恢复
+34begin          //T1write( A, 100)write( B, 50)commit         //A=100, B=50begin          //T2write( A, read(A)-20)write( B, read(B)+20)commit         //A=80, B=70begin          //T3write( A, read(A)+30)# 从日志中获得A的值read( log, var):  commits = [ ]  # 向后扫描  for recordr in log[len(log)-1] .. log[0]:  # 处理commits  if r.type == COMMIT:  commits.add(r.tid)  # 找到var的最后一次提交的值  elif r.type == UPDATE and \     (r.tid in commitsorr.tid==current_tid)\     and r.var == var:      return r.new_value  # 此处退出
+
+--- Page 35 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110日志方法：崩溃恢复
+35begin          //T1write( A, 100)write( B, 50)commit         //A=100, B=50begin          //T2write( A, read(A)-20)write( B, read(B)+20)commit         //A=80, B=70begin          //T3write( A, read(A)+30)# 从日志中获得A的值read( log, var):  commits = [ ]  # 向后扫描  for recordr in log[len(log)-1] .. log[0]:  # 处理commits  if r.type == COMMIT:  commits.add(r.tid)  # 找到var的最后一次提交的值  elif r.type == UPDATE and \     (r.tid in commitsorr.tid==current_tid)\     and r.var == var:      return r.new_value  # 此处退出崩溃！崩溃后，log保持正确！
+
+--- Page 36 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110改进读操作
+36begin          //T1write( A, 100)write( B, 50)commit         //A=100, B=50begin          //T2write( A, read(A)-20)write( B, read(B)+20)commit         //A=80, B=70begin          //T3write( A, read(A)+30)新问题：读操作很慢
+
+--- Page 37 ---
+第14章（上） 结束
+
+--- Page 38 ---
+计算机系统工程：14.原子性与隔离38
+工程伦理密码学认证防御安全设计
+原子性     分布式与隔离     一致性
+容错设计
+性能设计异步协调
+命名模块化虚拟化
+
+
+--- Page 39 ---
+14.3 两段锁方法14.1 影子副本方法14.原子性与隔离问题的成因与思路1.并发2.故障用副本保障原子性
+14.2 日志方法基本日志方法
+总结性能问题引入：从可靠性到一致性另一种原子性：隔离总结 · 事务 · 实例1.一次性写入    3.rename2.临时文件1.事务              3.实践2.数据库事务    4.寄存器重命名复杂性问题改进读操作改进写操作目标与引入可串行化与冲突两段锁算法1.单元存储2.回滚1.缓存2.更新隔离问题1.隔离2.思路1. 可串行化        3.调度2. 冲突可串行化1. 2PL2. 性能本次课内容
+
+--- Page 40 ---
+计算机系统工程：14.原子性与隔离4040回顾1.提出了能够保证两种原子性的抽象：-事务处理（transaction processing）2.提出了2种方案-原子性：‣已经有了一种效率不高的方案：影子副本‣已经有了改善读写量的方案：日志方法，但读操作效率仍有问题-隔离：‣已经有了一种不完善的方案：互斥锁40
+
+--- Page 41 ---
+计算机系统工程：14.原子性与隔离41按照之前我们在虚拟化、性能、可靠性等章节学习的算法和工程方法，你认为后续我们可能会用哪种方法来改进读的性能？通过并发来提高吞吐率通过虚拟化来保持接口通过交叠（流水线）来减少总体时延寻找设计中的机会，读性能因为是朴素设计所以尚未达到设计最优ABCD提交思考单选题1分
+
+
+--- Page 42 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110用单元存储改进读操作
+42begin          //T1write( A, 100)write( B, 50)commit         //A=100, B=50begin          //T2write( A, read(A)-20)write( B, read(B)+20)commit         //A=80, B=70begin          //T3write( A, read(A)+30)新问题：读操作很慢单元存储cell storageA  110B  70
+
+--- Page 43 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110读操作
+43begin          //T1write( A, 100)write( B, 50)commit         //A=100, B=50begin          //T2write( A, read(A)-20)write( B, read(B)+20)commit         //A=80, B=70begin          //T3write( A, read(A)+30)单元存储A  110B  70read( var):  return cell_read( var)
+要求：写入值时，必须将单元存储更新到最新
+
+--- Page 44 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110写操作
+44begin          //T1write( A, 100)write( B, 50)commit         //A=100, B=50begin          //T2write( A, read(A)-20)write( B, read(B)+20)commit         //A=80, B=70begin          //T3write( A, read(A)+30)A  110B  70read( var):  return cell_read( var)write( var, value):  log.append( \    current_tid, “UPDATE”, \    var, read(var), value)  cell_write(var, value)崩溃！单元存储要求：具备恢复能力
+
+--- Page 45 ---
+计算机系统工程：14.原子性与隔离崩溃恢复操作
+45read( var):  return cell_read( var)write( var, value):  log.append( current_tid, “UPDATE”, var, read(var), value)  cell_write(var, value)recover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)ifr.type==UPDATEandr.tidnotincommits:      cell_write( r.var,r.old_val)  #undo
+
+--- Page 46 ---
+计算机系统工程：14.原子性与隔离示例
+46read( var):  return cell_read( var)write( var, value):  log.append( current_tid, “UPDATE”, var, read(var), value)  cell_write(var, value)recover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)    if r.type == UPDATE and r.tid not in commits:      cell_write( r.var, r.old_val)  #undoTIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110commits=[]cell storageA  110B  70
+
+--- Page 47 ---
+计算机系统工程：14.原子性与隔离回滚（rollback）
+47read( var):  return cell_read( var)write( var, value):  log.append( current_tid, “UPDATE”, var, read(var), value)  cell_write(var, value)recover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)    if r.type == UPDATE and r.tid not in commits:      cell_write( r.var, r.old_val)  #undoTIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110commits=[]cell storageA  80B  70
+
+--- Page 48 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110防止进一步回滚
+48read( var):  return cell_read( var)write( var, value):  log.append( current_tid, “UPDATE”, var, read(var), value)  cell_write(var, value)recover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)    if r.type == UPDATE and r.tid not in commits:      cell_write( r.var, r.old_val)  #undocommits=[]cell storageA  80B  70commits=[T2]
+
+--- Page 49 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110防止进一步回滚
+49read( var):  return cell_read( var)write( var, value):  log.append( current_tid, “UPDATE”, var, read(var), value)  cell_write(var, value)recover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)    if r.type == UPDATE and r.tid not in commits:      cell_write( r.var, r.old_val)  #undocommits=[]cell storageA  80B  70commits=[T2]commits=[T2,T1]思考：如果在恢复过程中再次崩溃，算法是否正确？
+
+--- Page 50 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110为什么可以多次恢复？
+50read( var):  return cell_read( var)write( var, value):  log.append( current_tid, “UPDATE”, var, read(var), value)  cell_write(var, value)recover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)    if r.type == UPDATE and r.tid not in commits:      cell_write( r.var, r.old_val)  #undocell storageA  80B  70
+
+--- Page 51 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110写性能问题
+51read( var):  return cell_read( var)write( var, value):  log.append( current_tid, “UPDATE”, var, read(var), value)  cell_write(var, value)recover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)    if r.type == UPDATE and r.tid not in commits:      cell_write( r.var, r.old_val)  #undocell storageA  80B  70读操作的性能已改善写操作的性能怎么改进？
+
+--- Page 52 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110改进写操作：缓存
+52cell storageA  110B  70cacheA  110B  70出现了副本
+内存硬盘
+
+--- Page 53 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110改进写操作：读缓存
+53read( var):  if var in cache:    return cache[var]  else:    # 可能需要载入并驱逐其他数据到cell存储    cache[var] = cell_read(var)    return cache[var]
+cell storageA  110B  70cacheA  110B  70
+
+--- Page 54 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110改进写操作：写
+54read( var):  if var in cache:    return cache[var]  else:    # 可能需要载入并驱逐其他数据到cell存储    cache[var] = cell_read(var)    return cache[var]write( var, value):  log.append( current_tid, update, var, read(var), value)  cache[var] = value
+cell storageA  110B  70cacheA  110B  70
+
+--- Page 55 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110改进写操作：刷新
+55read( var):  if var in cache:    return cache[var]  else:    # 可能需要载入并驱逐其他数据到cell存储    cache[var] = cell_read(var)    return cache[var]write( var, value):  log.append( current_tid, update, var, read(var), value)  cache[var] = valueflush( ):  #偶尔调用  cell_write( var, cache[var]) for each varcell storageA  110B  70cacheA  110B  70崩溃怎么办？
+
+--- Page 56 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110改进写操作：恢复
+56read( var):  if var in cache:    return cache[var]  else:    # 可能需要载入并驱逐其他数据到cell存储    cache[var] = cell_read(var)    return cache[var]write( var, value):  log.append( current_tid, update, var, read(var), value)  cache[var] = valueflush( ):  #偶尔调用  cell_write( var, cache[var]) for each varcell storageA  110B  70cacheA  110B  70recover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)    if r.type == UPDATE and r.tid not in commits:      cell_write( r.var, r.old_var) #undo  
+
+--- Page 57 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110示例
+57read( var):  if var in cache:    return cache[var]  else:    # 可能需要载入并驱逐其他数据到cell存储    cache[var] = cell_read(var)    return cache[var]write( var, value):  log.append( current_tid, update, var, read(var), value)  cache[var] = valueflush( ):  #偶尔调用  cell_write( var, cache[var]) for each varcell storageA  100B  50cacheA  110B  70recover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)    if r.type == UPDATE and r.tid not in commits:      cell_write( r.var, r.old_var) #undo  
+崩溃！
+
+--- Page 58 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110示例：扫描日志
+58read( var):  if var in cache:    return cache[var]  else:    # 可能需要载入并驱逐其他数据到cell存储    cache[var] = cell_read(var)    return cache[var]write( var, value):  log.append( current_tid, update, var, read(var), value)  cache[var] = valueflush( ):  #偶尔调用  cell_write( var, cache[var]) for each varcell storageA  100B  50cacherecover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)    if r.type == UPDATE and r.tid not in commits:      cell_write( r.var, r.old_var) #undo  
+崩溃！commits=[]
+
+--- Page 59 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110撤销（undo）
+59read( var):  if var in cache:    return cache[var]  else:    # 可能需要载入并驱逐其他数据到cell存储    cache[var] = cell_read(var)    return cache[var]write( var, value):  log.append( current_tid, update, var, read(var), value)  cache[var] = valueflush( ):  #偶尔调用  cell_write( var, cache[var]) for each varcell storageA  80B  50cacherecover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)    if r.type == UPDATE and r.tid not in commits:      cell_write( r.var, r.old_var) #undo  
+崩溃！commits=[]
+
+--- Page 60 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110数据不一致问题
+60read( var):  if var in cache:    return cache[var]  else:    # 可能需要载入并驱逐其他数据到cell存储    cache[var] = cell_read(var)    return cache[var]write( var, value):  log.append( current_tid, update, var, read(var), value)  cache[var] = valueflush( ):  #偶尔调用  cell_write( var, cache[var]) for each varcell storageA  80B  50cacherecover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)    if r.type == UPDATE and r.tid not in commits:      cell_write( r.var, r.old_var) #undo  
+崩溃！commits=[]B没有被写入！如何恢复？
+
+--- Page 61 ---
+计算机系统工程：14.原子性与隔离TIDOldNewT1UPDATEA=0A=100T1UPDATEB=0B=50T1COMMITT2UPDATEA=100A=80T2UPDATEB=50B=70T2COMMITT3UPDATEA=80A=110重做（redo）
+61read( var):  if var in cache:    return cache[var]  else:    # 可能需要载入并驱逐其他数据到cell存储    cache[var] = cell_read(var)    return cache[var]write( var, value):  log.append( current_tid, update, var, read(var), value)  cache[var] = valueflush( ):  #偶尔调用  cell_write( var, cache[var]) for each varcell storageA  80B  50cacherecover( log):  commits = [ ]  for record r in log[len(log)-1] .. log[0]:    if r.type == COMMIT:      commits.add( r.tid)    if r.type == UPDATE and r.tid not in commits:      cell_write( r.var, r.old_var) #undoforrecordrinlog[0]..log[len(log)-1]:ifr.type==UPDATEandr.tidincommits:cell_write(r.var,r.new_value)#redo崩溃！commits=[]B没有被写入！如何恢复？
+— 70•现在读、写操作的性能问题都已经得到改善。•但是恢复操作很耗时。•如何改进？？？写入检查点，丢弃一部分日志（未来学习内容）
+
+--- Page 62 ---
+计算机系统工程：14.原子性与隔离62多选题1分使用影子副本方法，为减少大文件读写，会采用：压缩存储临时文件并发cacheABCD
+提交使用日志方法，为加快写操作，会采用：流水线E并发F
+
+
+--- Page 63 ---
+计算机系统工程：14.原子性与隔离6363总结能够保证两种原子性的抽象 → -事务处理（transaction processing）-在事务处理抽象之上，可以更好地实施可靠性方案评价-原子性：使用日志得到了更好的方案-隔离：只有不完善的方案63
+
+--- Page 64 ---
+计算机系统工程：14.原子性与隔离14.3 两段锁方法（2PL）
+64
+
+--- Page 65 ---
+计算机系统工程：14.原子性与隔离6565回顾能够保证两种原子性的抽象 → -事务处理（transaction processing）（通用概念）在事务处理抽象之上，我们可以更好地实施可靠性方案评价-原子性：使用日志得到了更好的方案-隔离：不完善的方案-将介绍两段锁（two-phase lock）方法65
+
+--- Page 66 ---
+计算机系统工程：14.原子性与隔离66直接、有效、也是低效的方法：使用粗粒度锁（甚至全局锁），使操作实际上串行化！T1beginT1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitT2beginT2.1 write(x,20)T2.2 write(y,30)commit与串行相同的含义？问题描述：    事务内部的顺序是可保证的。        例：T1.1在T1.2前。    但两个进程可能有交迭。        例：T2发生在T1.1与T1.2之间。目标：隔离并发运行多个事务T1...TN，令执行结果与串行相同
+
+--- Page 67 ---
+计算机系统工程：14.原子性与隔离67T1beginT1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitT2beginT2.1 write(x,20)T2.2 write(y,30)commit目标：隔离                    举例——结果对比T1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)T2.1 write(x,20)T2.2 write(y,30)结果：x=20; y=30T2.1 write(x,20)T2.2 write(y,30)T1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)结果：x=20; y=40T1与T2的一些不同的并发执行顺序（尚未穷举）：T2.1 write(x,20)T1.1 read(x)T2.2 write(y,30)T1.2 tmp = read(y)T1.3 write(y,tmp+10)结果：x=20; y=40T1.1 read(x)T2.1 write(x,20)T1.2 tmp = read(y)T2.2 write(y,30)T1.3 write(y,tmp+10)结果：x=20; y=10T1.1 read(x)T2.1 write(x,20)T2.2 write(y,30)T1.2 tmp = read(y)T1.3 write(y,tmp+10)结果：x=20; y=40第二个执行顺序的结果：x=20; y=10 与两个串行方式的结果都不同！并发1并发2串行1串行2
+并发3
+
+--- Page 68 ---
+计算机系统工程：14.原子性与隔离68T1beginT1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitT2beginT2.1 write(x,20)T2.2 write(y,30)commitT1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)T2.1 write(x,20)T2.2 write(y,30)结果：x=20; y=30T2.1 write(x,20)T2.2 write(y,30)T1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)结果：x=20; y=40T1与T2的一些不同的并发执行顺序（尚未穷举）：T2.1 write(x,20)T1.1 read(x)T2.2 write(y,30)T1.2 tmp = read(y)T1.3 write(y,tmp+10)结果：x=20; y=40T1.1 read(x)T2.1 write(x,20)T1.2 tmp = read(y)T2.2 write(y,30)T1.3 write(y,tmp+10)结果：x=20; y=10T1.1 read(x)T2.1 write(x,20)T2.2 write(y,30)T1.2 tmp = read(y)T1.3 write(y,tmp+10)结果：x=20; y=40T1读到的x为0，y为0T1读到的x为20，y为30T1读到的x为0y为30目标：隔离                    举例——结果对比串行1串行2
+并发1并发2并发3
+
+--- Page 69 ---
+计算机系统工程：14.原子性与隔离6969
+✍ 不同的可串行化要求可串行化不只有一种定义使用不同的定义取决于应用的需求
+69
+
+--- Page 70 ---
+计算机系统工程：14.原子性与隔离7070
+✍ 可串行化 一定 正确吗？更强的正确性要求1.外部时间一致性‣以银行业为例：外部事件的时序，必须反映到操作上2.顺序一致性‣以CPU为例：并发执行某指令流时，应与程序按原始顺序执行结果相同例如：税、利息、违约……
+例如：程序指令
+
+--- Page 71 ---
+计算机系统工程：14.原子性与隔离71T1beginT1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitT2beginT2.1 write(x,20)T2.2 write(y,30)commit冲突：如两个操作访问同一对象，且至少一个操作是写操作，那么称这两个操作存在冲突（conflict）。冲突T1.1 read(x) and T2.1 write(x,20)T1.2 tmp = read(y) and T2.2 write(y,30)T1.3 write(y,tmp+10) and T2.2 write(y,30)在调度中，冲突的一对操作的先后顺序（A早于B或B早于A），称之为该调度中该冲突的序。冲突的序T1.1 read(x) ! T2.1 write(x,20)T1.2 tmp = read(y) ! T2.2 write(y,30)T1.3 write(y,tmp+10) ! T2.2 write(y,30)T1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)T2.1 write(x,20)T2.2 write(y,30)思考：为什么需要这样的定义？（回忆第6章）调度：该调度中冲突的序：
+
+--- Page 72 ---
+计算机系统工程：14.原子性与隔离72T1beginT1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitT2beginT2.1 write(x,20)T2.2 write(y,30)commit
+冲突的序T1.1 ! T2.1T1.2 ! T2.2T1.3 ! T2.2T1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)T2.1 write(x,20)T2.2 write(y,30)冲突的序T2.1 !T1.1T2.2 !T1.2 T2.2 !T1.3T2.1 write(x,20)T2.2 write(y,30)T1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)观察串行执行时冲突的序：或T1的操作总在前，或T2的操作总在前。观察串行执行冲突的序冲突T1.1 read(x) and T2.1 write(x,20)T1.2 tmp = read(y) and T2.2 write(y,30)T1.3 write(y,tmp+10) and T2.2 write(y,30)
+
+--- Page 73 ---
+计算机系统工程：14.原子性与隔离73T1beginT1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitT2beginT2.1 write(x,20)T2.2 write(y,30)commit
+冲突的序T1.1 !T2.1T2.2 !T1.2 T2.2 !T1.3T1.1 read(x)T2.1 write(x,20)T2.2 write(y,30)T1.2 tmp = read(y)T1.3 write(y,tmp+10)此执行与T2→T1序相同冲突的序T2.1 !T1.1T2.2 !T1.2 T2.2 !T1.3T2.1 write(x,20)T1.1 read(x)T2.2 write(y,30)T1.2 tmp = read(y)T1.3 write(y,tmp+10)此执行与两个序都不同观察并发执行冲突的序12  冲突T1.1 read(x) and T2.1 write(x,20)T1.2 tmp = read(y) and T2.2 write(y,30)T1.3 write(y,tmp+10) and T2.2 write(y,30)
+
+--- Page 74 ---
+计算机系统工程：14.原子性与隔离74T1beginT1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitT2beginT2.1 write(x,20)T2.2 write(y,30)commit冲突图
+将冲突的序用冲突图进行表示：𝑻𝒊到𝑻𝒋有一条边 当且仅当 𝑻𝒊与𝑻𝒋存在冲突，且𝑻𝒊先执行。冲突的序T1.1 !T2.1T2.2 !T1.2 T2.2 !T1.3T1.1 read(x)T2.1 write(x,20)T2.2 write(y,30)T1.2 tmp = read(y)T1.3 write(y,tmp+10)冲突的序T2.1 !T1.1T2.2 !T1.2 T2.2 !T1.3T2.1 write(x,20)T1.1 read(x)T2.2 write(y,30)T1.2 tmp = read(y)T1.3 write(y,tmp+10)此调度是冲突可串行化的此调度不是冲突可串行化的T1 ˡ5T1 5冲突T1.1 read(x) and T2.1 write(x,20)T1.2 tmp = read(y) and T2.2 write(y,30)T1.3 write(y,tmp+10) and T2.2 write(y,30)
+
+--- Page 75 ---
+计算机系统工程：14.原子性与隔离75T1beginT1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitT2beginT2.1 write(x,20)T2.2 write(y,30)commit判定法则
+冲突的序T1.1 !T2.1T2.2 !T1.2 T2.2 !T1.3T1.1 read(x)T2.1 write(x,20)T2.2 write(y,30)T1.2 tmp = read(y)T1.3 write(y,tmp+10)冲突的序T2.1 !T1.1T2.2 !T1.2 T2.2 !T1.3T2.1 write(x,20)T1.1 read(x)T2.2 write(y,30)T1.2 tmp = read(y)T1.3 write(y,tmp+10)此调度是冲突可串行化的此调度不是冲突可串行化的T1 ˡ5T1 5法则：冲突可串行化当且仅当其冲突图中没有环。冲突T1.1 read(x) and T2.1 write(x,20)T1.2 tmp = read(y) and T2.2 write(y,30)T1.3 write(y,tmp+10) and T2.2 write(y,30)
+
+--- Page 76 ---
+计算机系统工程：14.原子性与隔离76T1beginT1.1 read(x)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitT2beginT2.1 write(x,20)T2.2 write(y,30)commit法则：冲突可串行化当且仅当其冲突图中没有环。目标：并发运行事务但生成可串行化的调度。如何实现？遍历所有可能的调度，检查冲突图，选择可能的调度？时间成本很高！能否基于法则设计可以动态调度的算法？判定法则的应用冲突T1.1 read(x) and T2.1 write(x,20)T1.2 tmp = read(y) and T2.2 write(y,30)T1.3 write(y,tmp+10) and T2.2 write(y,30)
+
+--- Page 77 ---
+计算机系统工程：14.原子性与隔离2PL（two-phase locking）
+771.共享变量有自己的锁；2.任何操作前，事务必须获得该变量的锁；3.事务释放锁之后，不能获得其他锁一般在commit后释放锁，这是技术上严格的2PL2PL提供了放置锁的位置T1beginacquire(x.lock)T1.1 read(x)acquire(y.lock)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitrelease(x.lock)release(y.lock)T2beginacquire(x.lock)T2.1 write(x,20)acquire(y.lock)T2.2 write(y,30)commitrelease(x.lock)release(y.lock)注意：2PL强制两个事务串行运行！死锁、性能在最后讨论
+
+--- Page 78 ---
+计算机系统工程：14.原子性与隔离正确性
+781.共享变量有自己的锁；2.任何操作前，事务必须获得该变量的锁；3.事务释放锁之后，不能获得其他锁命题：2PL生成的调度是冲突可串行化的。证明：假设命题错误，2PL生成的调度不是冲突可串行化的，即2PL生成的冲突图中存在环，如下：··· →TₖT₁ →x₁T₂ →x₂T₃ →x₃xₖ₋₁xₖ每对有边的事务<T,T*>有共享变量x，按照2PL规则，图中的边表示T*执行时T释放了x的锁，也就是T已执行完。为什么2PL是正确的算法？但图中有循环。形成循环依赖。出现矛盾。结论：2PL生成的调度是冲突可串行化的。
+
+--- Page 79 ---
+计算机系统工程：14.原子性与隔离死锁的产生
+791.共享变量有自己的锁；2.任何操作前，事务必须获得该变量的锁；3.事务释放锁之后，不能获得其他锁新问题：2PL会产生死锁T1beginacquire(x.lock)T1.1 read(x)acquire(y.lock)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitrelease(x.lock)release(y.lock)T2beginacquire(x.lock)T2.1 write(x,20)acquire(y.lock)T2.2 write(y,30)commitrelease(x.lock)release(y.lock)该调度不会死锁：
+但如果交换T2.1与T2.2……
+
+--- Page 80 ---
+计算机系统工程：14.原子性与隔离死锁的产生
+801.共享变量有自己的锁；2.任何操作前，事务必须获得该变量的锁；3.事务释放锁之后，不能获得其他锁新问题：2PL生成的调度不能避免死锁的发生T1beginacquire(x.lock)T1.1 read(x)acquire(y.lock)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitrelease(x.lock)release(y.lock)T2beginacquire(y.lock)T2.1write(y,30)acquire(x.lock)T2.2write(x,20)commitrelease(x.lock)release(y.lock)交换T2.1与T2.2后……
+（回顾“虚拟链路”的内容）产生了死锁的可能！
+
+--- Page 81 ---
+计算机系统工程：14.原子性与隔离死锁问题的解决
+811.共享变量有自己的锁；2.任何操作前，事务必须获得该变量的锁；3.事务释放锁之后，不能获得其他锁新问题：2PL生成的调度不能避免死锁的发生T1beginacquire(x.lock)T1.1 read(x)acquire(y.lock)T1.2 tmp = read(y)T1.3 write(y,tmp+10)commitrelease(x.lock)release(y.lock)T2beginacquire(y.lock)T2.1 write(y,30)acquire(x.lock)T2.2 write(x,20)commitrelease(x.lock)release(y.lock)如何消除死锁？
+（继续回顾“虚拟链路”的内容）全局锁排序是一种（低效）选择。（回顾影子副本、日志方法）利用原子性方法，撤销死锁操作。
+
+--- Page 82 ---
+计算机系统工程：14.原子性与隔离性能优化
+82带读写锁的2PL1.共享变量有自己的2个锁：读锁和写锁；2.任何读/写操作前，事务必须获得该变量的读/写锁；3.变量的读锁可以同时被多个事务获得，变量的写锁只能同时被1个事务获得；4.事务释放锁之后，不能获得其他锁。T1beginacquire(x.reader_lock)T1.1 read(x)acquire(y.reader_lock)T1.2 tmp = read(y)acquire(y.writer_lock)T1.3 write(y,tmp+10)commitrelease(x.reader_lock)release(y.reader_lock)release(y.writer_lock)T2beginacquire(y.writer_lock)T2.1 write(y,30)acquire(x.writer_lock)T2.2 write(x,20)commitrelease(x.writer_lock)release(y.writer_lock)继续优化：读锁能否在commit前释放？分别获得 读/写 锁
+
+--- Page 83 ---
+计算机系统工程：14.原子性与隔离提前释放
+83带读写锁的2PL1.共享变量有自己的2个锁：读锁和写锁；2.任何读/写操作前，事务必须获得该变量的读/写锁；3.变量的读锁可以同时被多个事务获得，变量的写锁只能同时被1个事务获得；4.事务释放锁之后，不能获得其他锁。T1beginacquire(x.reader_lock)T1.1 read(x)acquire(y.reader_lock)T1.2 tmp = read(y)acquire(y.writer_lock)release(x.reader_lock)release(y.reader_lock)T1.3 write(y,tmp+10)commitrelease(y.writer_lock)T2beginacquire(y.writer_lock)T2.1 write(y,30)acquire(x.writer_lock)T2.2 write(x,20)commitrelease(x.writer_lock)release(y.writer_lock)读锁在commit前释放
+
+--- Page 84 ---
+计算机系统工程：14.原子性与隔离8484不同类型的可串行化这个调度是冲突可串行化的吗？1.T1 read(x)2.T2 write(x)3.T1 write(x=x+10)4.T3 write(x)但是……84T1T2T3NP-Hard视图可串行化性能 vs. 隔离T1 – T2 – T3
+
+--- Page 85 ---
+计算机系统工程：14.原子性与隔离85852PL-可串行化的不同类型，可以精细区分不同的业务需求，进而指导不同的并发调度方式。-冲突可串行化是相对严格的一种调度方式。-2PL可以产生冲突可串行化的调度，通过将读锁和写锁区分，可以提升其性能。‣2PL → 冲突可串行化，但2PL不产生所有的冲突可串行化调度
+85
+
+--- Page 86 ---
+计算机系统工程：14.原子性与隔离8686总结能够保证两种原子性的抽象 → -事务处理（transaction processing）在事务处理抽象之上，我们可以更好地实施可靠性方案评价-原子性：使用日志得到了更好的方案-隔离：使用2PL进行保证86
+
+--- Page 87 ---
+14.3 两段锁方法14.1 影子副本方法14.原子性与隔离问题的成因与思路1.并发2.故障用副本保障原子性
+14.2 日志方法基本日志方法
+总结性能问题引入：从可靠性到一致性另一种原子性：隔离总结 · 事务 · 实例1.一次性写入    3.rename2.临时文件1.事务              3.实践2.数据库事务    4.寄存器重命名复杂性问题改进读操作改进写操作目标与引入可串行化与冲突两段锁算法1.单元存储2.回滚1.缓存2.更新隔离问题1.隔离2.思路1. 可串行化        3.调度2. 冲突可串行化1. 2PL2. 性能总结
+
+--- Page 88 ---
+计算机系统工程：14.原子性与隔离88填空题3分我们已经讨论过，在x86指令中，每个指令都是具有原子性，即1个指令所包含的操作，要么全执行完、要么全未执行，不会发生执行了一半的情况。而且与别的指令在并发执行时，要么在前、要么在后，不会发生时序交叠的情况。现在我们思考，在Java字节码（Java）汇编中，也有read、load、store、write等面向基本类型的操作。这些操作，字节码的解释器（JVM）来自动确保它的原子性吗？（ [填空1]）。我们接着思考。如果并发操作先后调用read、write，JVM能够保证它们的时序吗？ [填空2]所以说：原子性 [填空3]（能/不能）确保一致性作答实践中的原子性与一致性
+
+
+--- Page 89 ---
+计算机系统工程：14.原子性与隔离89
+
+
+--- Page 90 ---
+计算机系统工程：14.原子性与隔离90
+
+
+--- Page 91 ---
+91
+
+
+--- Page 92 ---
+计算机系统工程：14.原子性与隔离9292lGrayJ,McJonesP,BlasgenM,etal.TherecoverymanageroftheSystemRdatabasemanager[J].ACMComputingSurveys(CSUR),1981,13(2):223-242.lC.Mohanetal.ARIES:Atransactionrecoverymethodsupportingfine-granularitylockingandpartialrollbacksusingwrite-aheadlogging.ACMTransactionsonDatabaseSystems17,1(1992),94–162.lLometD.B. Process structuring, synchronization, and recovery using atomic actions. ProceedingsofanACMConferenceonLanguageDesignforReliableSoftware(March1977),128–137.PublishedasACMSIGPLANNotices12,3(March1977);OperatingSystemsReview11,2(April1977);andSoftwareEngineeringNotes2,2(March1977).92本章相关的参考文献
+
+
+--- Page 93 ---
+第14章 结束
+
+--- Page 94 ---
+计算机系统工程：14.原子性与隔离思考•x86曾经有一类指令，在操作的过程中既有读内存操作，也有写内存操作。但在虚拟内存出现后，这一类的指令就被去掉了，为什么呢？-思考该问题涉及的知识‣虚拟内存（第6章）‣多级内存管理与处理器流水线（第12章）‣中断（第7章）-提示：缺页发生在指令中间，如何处理？
+
+--- Page 95 ---
+计算机系统工程：14.原子性与隔离内存一致性与性能•多线程的内存一致性并不是对上层透明的-例：java的volatile•为什么不透明-一致性会损失性能，只在必要时使用•为什么编译器/解释器不自动判定-不知道是否互斥

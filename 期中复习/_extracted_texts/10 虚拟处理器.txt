@@ -1,0 +1,309 @@
+--- Page 1 ---
+2026/4/17
+1问题与假设目标方案收益开销冲突权衡取舍设计决策
+正确性假设设计挑战设计机遇环境变化技术进步可去掉？复杂性性能容错一致性抽象模块化分层层级命名
+计算机系统工程2026 设计方法
+系统属性安全性单机互联弹性健壮问题域简化迭代设计原则计算存储通信基本抽象
+1
+计算机系统工程2026 22课程体系
+硬件构建计算机组成原理软件构建计算机系统基础数字逻辑编程语言算法应用
+计算机理论基础计算机网络操作系统数据库系统分布式系统计算机安全软件工程
+计算机系统工程2026计算机系统综合实践
+集合论与数理逻辑类型论/范畴论可计算性理论数据结构与算法数值分析算法设计与分析机器学习数据分析与挖掘人工智能系统开发
+·······应用域知识· · ·· · ·
+2
+
+--- Page 2 ---
+2026/4/17
+2
+工程伦理密码学认证防御安全设计
+原子性     分布式与隔离     一致性
+容错设计
+计算机系统工程2026 性能设计异步协调
+命名模块化虚拟化
+3
+系统概论
+涌现性分而治之抽象取舍命名迭代设计
+4
+
+--- Page 3 ---
+2026/4/17
+3
+抽象计算机系统
+5
+命名→抽象与间接RumplestiltskinPrinciple
+6
+
+--- Page 4 ---
+2026/4/17
+4
+模块化构造系统
+7
+虚拟化隔离模块
+8
+
+--- Page 5 ---
+2026/4/17
+5
+系统互联
+9高性能的系统
+10
+
+--- Page 6 ---
+2026/4/17
+6可靠的系统
+11
+一致性的系统12
+
+--- Page 7 ---
+2026/4/17
+7抗攻击的系统
+13
+保护数据14
+
+--- Page 8 ---
+2026/4/17
+8
+保护身份15
+保护软件16
+
+--- Page 9 ---
+2026/4/17
+9
+造福人类的系统17
+1818
+
+--- Page 10 ---
+2026/4/17
+10
+计算机系统工程2026 19193 构造分布式系统
+1 系统概述4 系统属性2 构造单一系统课程进度安排
+系统与复杂性构建抽象计算机系统性能可靠性原子性隔离安全性网络设计思想网络系统总体方法1：命名方法2：模块化分布式原子性一致性虚拟处理器虚拟内存虚拟链路方法3：虚拟化点到点端到端网络层
+计算机工程伦理策略方法
+1234576891011121314-15161718192021-232419计算机系统工程2026 8. 线程与虚拟处理器
+2020
+
+--- Page 11 ---
+2026/4/17
+11
+计算机系统工程2026 2121lAndrewD.Birrell.Anintroductiontoprogrammingwiththreads.DigitalEquipmentCorporationSystemsResearchCenterTechnicalReport#35,1989.11.33pages.-MicrosoftResearchReportMSR-TR-2005–68.lThomasE.Andersonetal.Scheduleractivations:Effectivekernelsupportfortheuser-levelmanagementofparallelism.ACMTransactionsonComputerSystems10,1(1992),53–79.lDavidD.Clark.Thestructuringofsystemsusingupcalls.ProceedingsoftheTenthACM SOSP,inOperatingSystemsReview19,5(1985),171–180.lJeromeH.Saltzer.TrafficControlinaMultiplexedComputerSystem.Ph.D.Thesis,MITDepartmentofElectricalEngineering,June1966.21本章相关的参考文献
+21
+22回顾
+22
+
+--- Page 12 ---
+2026/4/17
+12
+23
+23
+248.1 线程实现与创建
+24
+
+--- Page 13 ---
+2026/4/17
+1325
+25
+计算机系统工程2026 2626回顾：将处理器抽象成线程（第5章）1.将执行流抽象为4元组：<指令引用，环境引用，内存，指令集>2.用 <环境引用，指令引用> 作为执行流的抽象3.用 <环境引用> 抽象出线程-实例：栈底+栈顶‣即：stack+SP
+26指令引用抽象解释器取下一条指令解释该指令有中断吗？是否修改指令引用和环境引用内存指令数据指令集环境引用指令引用的实际做法？
+26
+
+--- Page 14 ---
+2026/4/17
+14
+计算机系统工程2026 2727回顾：虚拟链路6个正确性假设（第6章）1.收发各1个线程，不支持多发送/多接收-[单一写原理]-已解决（锁）2.线程拥有自己的处理器-如果不能自旋（spin），怎么办？-待解决3.in和out不出现溢出-方案1：in和out足够大，64位以上-方案2：in和out直接模N，损失一个单元为什么会损失？
+27
+计算机系统工程2026 2828回顾：虚拟链路6个正确性假设（第6章）4.读/写连贯性（read/writecoherence）已经得到保证**-第13章讨论5.时间先后原子性（before-or-afteratomicity）已得到保证-<buffer , in/out> 的写入-如果in/out变量使用多个机器字长，in/out的写入-如果buffer的单元是多个机器字长，buffer的写入-已解决（锁）6.程序指令没有因优化被重新排序（reorder）**-编译器优化问题（禁止优化）28
+
+--- Page 15 ---
+2026/4/17
+15
+计算机系统工程2026 2929去除假设的进度
+为什么要去除正确性假设？-构造更加弹性、健壮的系统去掉假设1多对多（多发送者）已解决去掉假设5时间先后原子性不保证 已解决去掉假设2线程没有自己独占的CPU 待解决去掉假设3首尾指针可能会溢出上界 已解决假设4？假设6？禁止编译优化 已解决缓存的一致性问题 未来解决29
+计算机系统工程2026 3030去除“处理器专用假设”，进行线程管理去除假设后-每个线程不能有独占的处理器-不能空转等待，必须能把处理器让给其他处理器问题：1.如何实现能够换入/换出的线程？2.如何对线程进行管理，保证换入/换出的公平性？-这是本次课要解决的2个问题30
+
+--- Page 16 ---
+2026/4/17
+16
+计算机系统工程2026 3131线程id内存SP线程的创建线程创建原语：allocate_thread-原语功能：在指令序列已加载到内存中后，创建线程-thread_id = allocate_thread (starting_procedure, address_space_id)原语实现1.生成1条线程的记录（栈未分配，指针 = 空）2.根据环境引用和指令引用，给记录和寄存器赋值①设置记录中的内存和当前内存 = address_space_id②在内存中，分配栈空间，SP指向栈顶③处理器的PC装入starting_procedure的首地址环境引用指令引用内存线程id内存SP栈代码PC☆ 第1个原语
+31
+计算机系统工程2026 3232创建线程的收益虚拟化后的线程可以换入换出，从而可以-分时复用（time-sharing，processor multiplexing）-多线程编程（multiprogramming,  multitasking）开销是什么？
+32
+
+--- Page 17 ---
+2026/4/17
+17
+计算机系统工程2026 3333去除假设后的消息序列协调(无锁版本)问题：第6章的代码，假如只有1个处理器会怎么样？-sender 做 自旋（spin）等待的时候，receiver没有机会执行1shared structure buffer                  //一个共享有界缓冲区2message instance message[N]             //最多有N 条信息3long integer ininitially O             //计算放入缓冲区的信息数量4long integer outinitially O            //计算从缓冲区取出的信息数量5procedure SEND (bufferreference p, messageinstance msg)6while p.in -p.out= N donothing// 如果缓冲区满，等待缓冲区腾出空间7p.message[p.inmodulo N] =msg//把信息存入缓冲区8p.in =p.in + 1// in增加9procedure RECEIVE (bufferreference p)10while p.in = p.outdonothing// 如果缓冲区空闲等待信息11msg=p.message[p.outmodulo N]// 把信息复制进缓冲区12p.out=p.out+ 1// out增加13return msg                             // 把信息交付给接收方 33
+计算机系统工程2026 3434方案：yield让出处理器1shared structure buffer                  //一个共享有界缓冲区2message instance message[N]             //最多有N 条信息3long integer ininitially O             //计算放入缓冲区的信息数量4long integer outinitially O            //计算从缓冲区取出的信息数量5procedure SEND (bufferreference p, messageinstance msg)6if p.in -p.out= N yield()// 如果缓冲区满，让出CPU7p.message[p.inmodulo N] =msg//把信息存入缓冲区8p.in =p.in + 1// in增加9procedure RECEIVE (bufferreference p)10if p.in = p.outyield()// 如果缓冲区空闲，让出CPU11msg=p.message[p.outmodulo N]// 把信息复制进缓冲区12p.out=p.out+ 1// out增加13return msg                             // 把信息交付给接收方 34
+
+--- Page 18 ---
+2026/4/17
+1835
+35
+计算机系统工程2026 3636线程的切换线程切换原语： yield原语实现：-线程结构体中增加线程状态：state‣正在运行的线程状态为：running‣已经换出的线程状态为：runable线程id内存SPPCstate☆ 第2个原语
+36
+
+--- Page 19 ---
+2026/4/17
+19
+计算机系统工程2026 3737实现yieldyield的3个步骤-把CPU运行看做多个层次-从线程层进入处理器层1.保存线程状态‣状态：<ID,SP,PC,PMAR>2.调度线程与CPU的关系3.派发线程到CPU‣执行线程的状态载入CPU-离开处理器层
+线程层处理器层处理器处理器处理器37
+计算机系统工程2026 3838实现yieldyield的实现是内核中最困难和有趣的设计-重要的内核函数-处理器软件扩展探索yield实现-基本版本的假设1.7个固定线程（多于处理器个数）2.线程均已就绪3.共用地址空间，无需切换PMAR迭代演进
+38
+
+--- Page 20 ---
+2026/4/17
+20
+计算机系统工程2026 3939预备知识：回忆函数调用l栈帧1.函数的局部变量2.调用前保存的寄存器状态3.参数4.返回地址 ( PC ) ……l返回(ret)前做什么？-ret前：将sp指向返回地址-ret时：取出并跳转-思考：如果手工将sp指向某个返回地址会怎么样？
+？
+39
+计算机系统工程2026 4040代码1yield用到的全局变量1 sharedstructureproccessor_table[7]2integerthread_id3 sharedstructurethread_table[7]4integertopstack5integerstate6 sharedlockinstancethread_table_lock处理器表线程表锁processor_table：处理器CPUID上运行的线程记录每个处理器上的线程号，便于调出thread_table：每个线程的SP(不运行的) 和状态保存SP，将来可恢复现场状态：运行中running还是待运行runnable锁：防止多处理器并发访问线程表时产生竞态条件40
+
+--- Page 21 ---
+2026/4/17
+21
+计算机系统工程2026 4141代码2yield函数procedure get_thread_id()     return proccessor_table[cpuid].thread_idprocedure yield()acquire(thread_table_lock)enter_processor_layer(get_thread_id()) release(thread_table_lock) return41
+计算机系统工程2026 4242代码3进入处理器层的函数procedure enter_processor_layer(this_thread)thread_table[this_thread].state ←runnablethread_table[this_thread].topstack ←spscheduler()return保存状态SP已经保存分界线以下与当前线程无关42
+
+--- Page 22 ---
+2026/4/17
+22
+计算机系统工程2026 4343代码4调度函数procedure scheduler（）    j=get_thread_id()doj ←(j+1) modulo 7while thread_table[j]≠runnablethread_table[j].state ←runningproccessor_table[cpuid].thread_id ←jexit_precessor_layer(j)return设置线程表设置处理器表查找可换入线程
+43
+计算机系统工程2026 4444代码5退出处理器层的函数procedure exit_precessor_layer(new)sp ←thread_table[new].topstackreturn这个return会返回哪里？
+44
+
+--- Page 23 ---
+2026/4/17
+2345
+45
+计算机系统工程2026 4646中科龙芯与华为鸿蒙处理器与操作系统，是计算机系统的灵魂，涉及国家安全。在全球信息技术领域，长期被垄断。基于MIPS的龙芯，与兆芯、海光等国产CPU不同，虽然技术不够先进，却是完全自主产权的CPU。基于微内核的鸿蒙，与之前基于Linux封装的国产操作系统不同，具备真正的国产操作系统内核。这是我国计算机系统迈向自主可控的重要一步。缺芯少魂，一个都不能少！46
+46
+
+--- Page 24 ---
+2026/4/17
+24
+计算机系统工程2026 4747问题修补与改进修补bug-没有可调入线程时，调度函数会空转，其他线程无法调用yield‣为什么？（锁的原因）‣需要改进改进-假设过多，可逐个去掉‣假设1、2、3-假设1.7个固定线程（多于处理器个数）2.线程均已就绪3.共用地址空间，无需切换PMAR47
+计算机系统工程2026 4848后续内容-修补：将空转的线程强制换出  →  $ 8.4-改进：1.线程不固定，可动态创建和销毁2.线程没有就绪，需构建线程3.切换线程同时切换内存  →  $ 8.5$ 8.3
+48
+
+--- Page 25 ---
+2026/4/17
+25
+计算机系统工程2026 4949测验与讨论1. yield线程切换与函数调用返回都使用了SP和返回指令，请说出它们有什么不同？2. 如果修改了现有设置，允许线程动态退出，那么如果某个处理器所有的线程都退出了，该处理器上执行的指令应该从哪里来？你有什么设想？4950
+50
+
+--- Page 26 ---
+2026/4/17
+26
+计算机系统工程2026 51518.3 线程的销毁与动态创建销毁-增加两个原语1.exit_thread：-功能：线程结束时自我销毁-实现：将当前线程设为待销毁状态，然后进入处理器层线程-时机：线程结束时调用，因此线程第1个栈帧的返回地址指向它2.destroy_thread(id)：-功能：线程未结束时强制销毁-实现：将编号为id的线程设为待销毁状态，等待下一次调度-修改数据结构‣线程表增加属性：kill_or_continue☆ 第3个原语☆ 第4个原语
+51
+计算机系统工程2026 52528.3 线程的创建与销毁销毁-问题：线程销毁后，空出来的线程表条目怎么处理？-方案：‣记为空闲，未来可分配‣线程表state属性增加值：free
+staterunningrunnablefree52
+
+--- Page 27 ---
+2026/4/17
+27
+计算机系统工程2026 5353新的线程表结构线程id = 线程表数组下标内存（暂不切换）栈topstack（存SP）PC（存入栈中）state = {running, runnable, free}kill_or_continue环境引用线程状态53
+计算机系统工程2026 54548.3 线程的创建与销毁创建-修改原语：allocate_thread‣为新线程增加栈帧，在返回时跳转到exit_thread‣用返回的方式开始starting_procedure
+返回地址：starting_prodedure返回地址：exit_thread☆ 第1个原语（改进）
+54
+
+--- Page 28 ---
+2026/4/17
+28
+计算机系统工程2026 5555动态销毁带来的新问题新问题：当处理器上所有线程都被销毁，谁来管理？-新方案：必须有独立的处理器层‣功能：-在空闲的处理器上运行scheduler，调入新线程-销毁需要结束的线程‣实现：-如何创建独立的processor layer 线程？迭代演进
+55
+计算机系统工程2026 5656创建处理器层在内核启动时创建处理器层线程-原语：run_processors‣功能：-为每个处理器启动1个处理器层线程-接收到关机信号后，销毁处理器层线程，并停止处理器‣实现：-处理器层线程的SP放在processor表中-增加全局状态shutdown，为true时表示关机☆ 第5个原语
+56
+
+--- Page 29 ---
+2026/4/17
+29
+计算机系统工程2026 5757代码procedure run_precessors()for each processor do        allocate stack and set up a processor thread        //分配栈空间，创建处理器线程  shutdown←FALSE        scheduler()        deallocate processor thread stack        //释放处理器线程的栈空间        halt processor        //停止处理器（例如x86的hlt指令）为每个处理器启动1个处理器层线程关机标记设为“否”进入线程调度器这两句代码何时会执行？
+57
+计算机系统工程2026 5858支持动态创建删除线程的yield全局变量的数据结构shared structure processor_table[7]    interger topstack     byte reference stack    integer thread_idshared structure thread_table[7]    integer topstack    integer state    boolean kill_or_continue    byte reference stack//为处理器维护以下信息：// 栈顶指针SP的值// 预分配的栈的地址// 运行在当前处理器的线程//为线程维护以下信息：// 栈顶指针SP的值// runnable / running / free// 终止该线程？初始化为否// 分配给该线程的栈58
+
+--- Page 30 ---
+2026/4/17
+30
+支持动态线程的yield
+·运行在处理器层·被run_processors调用·收到shutdown      返回·调用exit_ 离开·从enter_  返回
+·运行在线程层            ·被线程用系统调用 调用·调用enter_                ·回到 scheduler①②
+③④观察：函数①调用③②调用④①②和③④两组无调用它们如何关联？保存了当前线程状态载入处理器线程的SP，准备好新状态保存处理器线程的SP，载入待运行线程的SP是否需注销某线程？特殊情况：shutdown为真时，关CPU
+59
+计算机系统工程2026 6060实现allocate_thread1.给stack分配内存+2个栈帧-首个栈帧：只有返回地址：exit_thread的地址-第2个栈帧：只有返回地址：starting_procedure地址2.在线程表中找到一个free记录-存入该线程的stack，初始化-将线程记录设置为runnable3.如果不能完成，例如没有free条目，则返回error返回地址:starting_prodedure返回地址:exit_thread60
+
+--- Page 31 ---
+2026/4/17
+31
+计算机系统工程2026 6161实现exit_thread1.加锁（加锁保护线程表）2.把线程表条目变为kill3.进入enter_processor_layer-进行线程调度-将该线程变成free，释放栈procedure exit_thread()    acquire(thread_table_lock)    thread_table[tid].kill_or_continue = KILL    enter_processor_layer(get_thread_id(),cpuid)
+为什么不在exit_thread中直接操作？
+61
+计算机系统工程2026 6262实现destroy_thread1.将要销毁的线程的表中属性改为kill2.未来当yield被该处理器的线程调用时，thread会被顺路kill-如何保证yield会被调用？（后面介绍）迄今为止，都是线程自己让出（yield）-是不是定期调用yield让出处理器？（风水轮流转）62
+
+--- Page 32 ---
+2026/4/17
+32
+计算机系统工程2026 6363总结与提醒线程创建/销毁的实现方式多样-本算法仅用作启发-有兴趣可以再了解一些实现方式（文献）-☆习题
+63
+64
+64
+
+--- Page 33 ---
+2026/4/17
+33
+计算机系统工程2026 65658.4 抢占式调度问题：线程的调度靠线程自觉退出-如果线程一直占用资源怎么办？-如果线程出现代码错误陷入死循环怎么办？方案评价——非抢占式调度-没有资源调配的虚拟化缺乏公平性    只适用于单模块管理的多个线程    不适用于多模块场景的多个线程-思考：具体应用场景？65
+计算机系统工程2026 66668.4 抢占式调度方案1：协作式调度（cooperative scheduling）-所有线程定时调用yield（让出资源）‣健壮性差，程序死循环了怎么办？方案2：抢占式调度（preemptive scheduling）-抢占式调度：强制线程模块化-如何实现？66
+
+--- Page 34 ---
+2026/4/17
+34
+计算机系统工程2026 6767抢占式调度的基本实现强制+定时1.借助时钟中断 和 异常处理程序2.进入线程层，强制yield猜想：进入异常处理程序需要考虑什么？-如果线程已调用yield，则陷入死锁（两次加锁）‣原因：在处理器层出现了错误的并发‣对策：将处理器层的操作进行顺序化，提供before-or-after atomic‣实现：禁用/允许中断（下页）为什么是异常？
+67
+计算机系统工程2026 8.4 抢占式调度•禁用中断-锁之前禁用中断-禁用期间的中断会等待-（习题 ☆）•结论：程序员已经无需考虑其他模块的存在-实现了虚拟化的隔离-程序本身的执行流错误也不会扩散到其他模块68
+
+--- Page 35 ---
+2026/4/17
+3569
+69
+计算机系统工程2026 70708.5 更好的模块化线程形成了CPU使用的隔离，但内存还是共用的-在第7章，已经完成了虚拟内存的设计-线程 + 地址空间 → 更好的模块化-线程抢占式调度 + 虚拟内存 = 更好的强制模块化-实现‣线程表信息增加PMAR‣切换的时机：-enter_processor_layer-exit_processor_layer它是我们曾经见过的什么？
+70
+
+--- Page 36 ---
+2026/4/17
+36
+计算机系统工程2026 71718.5 更好的模块化问题：-装PMAR后，指令地址空间变化，去哪里找管理器代码？基本方案：-把线程管理器映射到每个线程空间其他方案：-增加硬件指令‣确保原子性地装载PMAR、SP、PC‣装载完成后，控制权转给了用户线程你还能想到什么方案？
+71
+计算机系统工程2026 线程分层•分层的思想在中断/线程管理中还可推广-processor层：硬管理器+2个线程：调度器和中断器-OS线程层：为应用模块分配一或多个抢占式调度下的虚拟处理器‣工作于内核态，进行其他线程的上下文切换-应用线程层：单线程，或非抢占式的多线程调度器‣例如，JVM使用OS提供的2个虚拟处理器为3个用户线程服务
+72
+
+--- Page 37 ---
+2026/4/17
+37
+计算机系统工程2026 7373总结总结
+73
+计算机系统工程2026 7474※ 序列协调原语回顾-sender-receiver的轮询（polling）‣能否提高效率？‣考虑一种条件唤醒机制，比如仅在in-out＜N时唤醒-节省了轮询所消耗的CPU时钟周期‣方法：线程序列协调原语(sequencecoordination)
+74
+
+--- Page 38 ---
+2026/4/17
+38
+计算机系统工程2026 7575※ 序列协调原语朴素实现-线程表中‣状态增加waiting，属性增加event-原语‣wait(event_name)：-线程状态=waiting，event设为event_name‣notify(event_name)：-将包含event_name的waiting状态的线程设为runnable75
+计算机系统工程2026 7676※ 序列协调原语实现
+76
+
+--- Page 39 ---
+2026/4/17
+39
+计算机系统工程2026 7777调度：scheduling线程：thread协作式调度：cooperativescheduling让出（CPU）：yield抢占式调度：preemptivescheduling重要术语中英文对照
+77
+计算机系统工程2026 7878文献阅读4-阅读论文前，回顾RaceCondition概念以及它的成因和后果，如果还不清楚，可以查阅讲义第6-8章的内容。阅读论文“Eraser:ADynamicDataRaceDetectorforMultithreadedPrograms”该论文发表于ACM两年一度的操作系统会议SOSP97上，后刊登于“ACMTransactionsonComputerSystems”（TOCS）。该会议和期刊是ACM关于操作系统最知名的会议和期刊。作者来自华盛顿大学、DEC和UC伯克利。问题：-1.Eraser的设计目标是什么?-2.它是如何设计以满足这些目标的？-3.为什么需要这样的工具？或者说，为什么作者认为需要这样的工具？文献阅读与作业
+78
+
+--- Page 40 ---
+2026/4/17
+40
+计算机系统工程2026 7979lAndrewD.Birrell.Anintroductiontoprogrammingwiththreads.DigitalEquipmentCorporationSystemsResearchCenterTechnicalReport#35,1989.11.33pages.-MicrosoftResearchReportMSR-TR-2005–68.lThomasE.Andersonetal.Scheduleractivations:Effectivekernelsupportfortheuser-levelmanagementofparallelism.ACMTransactionsonComputerSystems10,1(1992),53–79.lDavidD.Clark.Thestructuringofsystemsusingupcalls.ProceedingsoftheTenthACM SOSP,inOperatingSystemsReview19,5(1985),171–180.lJeromeH.Saltzer.TrafficControlinaMultiplexedComputerSystem.Ph.D.Thesis,MITDepartmentofElectricalEngineering,June1966.79本章相关的参考文献
+79
+第8章 结束
+80
